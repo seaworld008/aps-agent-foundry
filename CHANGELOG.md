@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- 2026-12-04 · Reorganized the Chinese documentation around the offline scheduling case, with a solver-generated Gantt chart, a reading guide, a source and test map, and separate field checklists for workshop use.
+- Clarified the Kingdee collector's three source forms and placeholder mappings, the solver's objective profiles, and the scope of approval and in-memory publish receipts.
+
 ## [1.0.0] - 2026-12-04
 
 ### Added

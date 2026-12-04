@@ -1,3 +1,3 @@
-# GitHub Copilot Instructions
+# GitHub Copilot 项目入口
 
-Follow [AGENTS.md](../AGENTS.md) as the single source of truth for repository architecture invariants, coding conventions, and required verification commands (`uv run ruff check .`, `uv run pytest -v`, `uv run python scripts/verify_repo.py`).
+遵循 [AGENTS.md](../AGENTS.md) 中的架构约束、四项检查和 PR 流程。模块职责与测试入口见[仓库地图](../docs/REPO_MAP.md)。

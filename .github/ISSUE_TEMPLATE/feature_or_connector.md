@@ -1,22 +1,18 @@
 ---
-name: New ERP/MES Connector or Scheduling Feature
-about: Propose a new Kingdee/MES/WMS data connector, MCP tool, or OR-Tools scheduling constraint.
-title: "feat(scope): concise summary"
+name: 连接器、排产约束或 MCP 工具
+about: 提议接入新的数据源、车间规则或工具。
+title: "feat: "
 labels: enhancement
 ---
 
-## Business Scenario
-Describe the factory scheduling requirement (e.g., changeover/setup matrix, multi-plant routing, Kingdee Cosmic REST API).
+## 业务场景
 
-## Target Systems & Fields
-- System (Kingdee K/3 Cloud / Cosmic / MES / WMS):
-- Forms / Endpoints (`PRD_MO`, `ENG_BOM`, etc.):
-- Read-only or approval-gated write-back?
+列出目标车间、排程粒度和一个脱敏案例。规则由谁确认？发生冲突时如何处理？
 
-## Proposed Canonical Schema / Solver Impact
-- `schemas.py` / `connectors/` / `solver/` / `mcp_server/`:
+## 数据与接口
 
-## Acceptance Criteria
-- [ ] Unit tests with mocked upstream response
-- [ ] Evaluation scenario added to `evals/scheduling_scenarios.json`
-- [ ] `docs/REPO_MAP.md` updated
+说明产品版本、单据行主键、数量单位、时间基准、字段来源及读写权限。对写回需求，请说明批准人和期望的业务回执。
+
+## 预期结果
+
+提供典型输入与边界输入，描述对快照、求解器、独立校验或 MCP 工具的影响。说明如何在测试环境或离线样例中验收。
