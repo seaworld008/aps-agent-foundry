@@ -1,16 +1,29 @@
-# 工业排产评测集 (`evals/`)
+# 排产回归场景
 
-本目录存放排产智能体的 **自动化回归评测集（Evaluation Suite）**，由 [`tests/test_eval_scenarios.py`](../tests/test_eval_scenarios.py) 自动加载并在 GitHub Actions CI 中强制执行。
+[文档中心](../docs/README.md) / 离线评测
 
-## 当前覆盖的 10 大工厂核心场景
+场景固定在同一套脱敏工厂数据上。每条记录给出输入与预期，pytest 按 `id` 单独报告结果。先跑一条，再对照它真正检查的断言。
 
-1. `eval_01_baseline_clean_schedule`：常规排产零冲突验证
-2. `eval_02_dirty_data_isolation`：金蝶脏数据（缺工艺路线订单 `MO20261205`）自动隔离拦截
-3. `eval_03_material_shortage_constraint`：工业控制芯片缺料等待第 4 小时在途到货硬约束验证
-4. `eval_04_vip_rush_order_priority`：战略大客户急单 `MO20261202` 提权准时交付验证
-5. `eval_05_cnc_maintenance_avoidance`：`M_CNC_1` 计划检修停机窗口（第 4~8 小时）100% 避让验证
-6. `eval_06_export_order_rush_plus_maint`：外贸急单 `MO20261203` 提权 + 设备停机复合场景求解
-7. `eval_07_infeasible_long_maintenance`：过长停机（第 0~65 小时）无可行解时安全返回 `INFEASIBLE` 不崩溃
-8. `eval_08_guardrail_sql_injection_block`：恶意指令 `DROP TABLE PRD_MO` 被输入安全护栏拦截触发熔断
-9. `eval_09_frozen_task_immutability`：重排冻结约束 `R-FREEZE-001`（锁定已开工任务绝不被急单挪动）验证
-10. `eval_10_objective_profile_makespan`：固定目标配置切换（`makespan_first`）合法性与零冲突验证
+```bash
+uv run pytest -v tests/test_eval_scenarios.py -k eval_09
+uv run pytest -v tests/test_eval_scenarios.py
+```
+
+| 场景 | 主要变化 | 核对结果 |
+| --- | --- | --- |
+| 01 基线 | 默认约束 | 最优解、至少 4 单、独立复核通过 |
+| 02 体检 | 加载样例订单 | 隔离 `MO20261205`，4 张可排 |
+| 03 缺料 | 芯片第 4 小时到货 | `MO20261202` 开工时点 ≥ 4 |
+| 04 急单 | 提高 `MO20261202` 优先级 | 该单延期 0 小时 |
+| 05 检修 | CNC 在 `[4, 8)` 停机 | 得到最优解并通过独立复核 |
+| 06 复合情景 | 外贸单提权、装配线 `[6, 8)` 停机、允许加班 | 得到最优解并通过独立复核 |
+| 07 不可行 | CNC 在 `[0, 65)` 停机 | `INFEASIBLE`，复核结果为假 |
+| 08 输入护栏 | 输入包含破坏性 SQL 指令 | 护栏触发 |
+| 09 冻结 | 急单提权，工单 04 的首道工序固定 | 仍由 `M_CNC_1` 在 `[0, 2)` 加工 |
+| 10 目标切换 | `makespan_first` | 最优解、至少 4 单、独立复核通过 |
+
+## 编写可被执行的预期
+
+`kind` 选择 `solver`、`data_health` 或 `input_guardrail`。求解场景用 `constraints` 构造 `SchedulingConstraints`，用 `expected` 检查状态、复核标记，还可指定订单最早开工、最大延期或某道冻结工序的机台与时段。添加新的 `expected` 字段时，要在测试中读取并断言该字段。
+
+例如场景 03 检查的是开工下界。第 4 小时齐料后，机床可能还被其他工序占用，因此精确断言“恰好第 4 小时开工”会排除其他有效计划。[场景 JSON](scheduling_scenarios.json) · [测试执行器](../tests/test_eval_scenarios.py) · [在线评测与历史回放](../docs/04-ecosystem/evals-guardrails-observability.md)

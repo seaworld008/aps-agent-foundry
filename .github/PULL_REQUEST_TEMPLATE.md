@@ -1,19 +1,18 @@
-## Summary
+## 变更与原因
 
-- What changed and why?
+说明使用场景、受影响的入口以及关联 Issue。
 
-## Related Issue / Evolution Task
+## 核对范围
 
-- Closes #
+- 排程规则或护栏变更对应的实现、独立校验及回归场景
+- ERP 查询权限、写回审批和脱敏数据
+- 新增或移动文件对应的仓库地图条目，用户可见变更对应的变更记录
 
-## Agent-First & Production Invariants Checklist
+请写明本次适用的项目及其验证结果。
 
-- [ ] **Dual-Engine Law preserved**: No LLM hand-calculated scheduling; mathematical constraints live in `src/aps_agent_foundry/solver/`.
-- [ ] **ERP Safety preserved**: All ERP queries remain read-only by default; any write-back tool enforces `needs_approval=True`.
-- [ ] **Docs & Map synced**: Updated `docs/REPO_MAP.md` (and `docs/adr/` if an architectural decision changed).
-- [ ] **Evals & Tests updated**: Added/updated deterministic test cases in `tests/` and `evals/scheduling_scenarios.json`.
-- [ ] **Local Quality Gates Passed**:
-  - [ ] `uv run ruff check .`
-  - [ ] `uv run pytest -v`
-  - [ ] `uv run python scripts/verify_repo.py`
-  - [ ] `uv run python examples/01_offline_solver_demo.py`
+## 本地验证
+
+- [ ] `uv run ruff check .`
+- [ ] `uv run pytest -v`
+- [ ] `uv run python scripts/verify_repo.py`
+- [ ] `uv run python examples/01_offline_solver_demo.py`

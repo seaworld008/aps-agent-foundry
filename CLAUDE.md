@@ -1,8 +1,3 @@
-# CLAUDE.md
+# Claude Code 项目入口
 
-Read and follow [AGENTS.md](./AGENTS.md) as the canonical project contract for architecture invariants, verification commands, progressive-disclosure references, and PR workflow.
-
-Quick verification reminder before completing any change:
-- `uv run ruff check .`
-- `uv run pytest -v`
-- `uv run python scripts/verify_repo.py`
+维护本仓库时遵循 [AGENTS.md](AGENTS.md) 中的架构约束、四项检查和 PR 流程。按文件查找职责与测试时使用[仓库地图](docs/REPO_MAP.md)。

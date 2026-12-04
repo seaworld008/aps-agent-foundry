@@ -1,81 +1,42 @@
-# 生产级 Agent 工程三支柱：评测（Evals）、多层护栏与可观测性
+# 怎样验证和追踪一次排产
 
-> **文档定位**：能跑通 Demo 叫“玩具”，敢在工厂车间天天用才叫“系统”。本文档讲解如何借鉴现代软件工程的严谨方法，为智能排产 Agent 建立 **自动化评测体系（Evals）**、**多层纵深护栏（Layered Guardrails）** 与 **全链路可观测性及成本控制**。
+[文档中心](../README.md) / 评测与运行
 
----
+一条看起来合理的回复可能引用了错误的工单，也可能准确描述了一份迟交方案。先核实输入与计算，再沿调用轨迹核对模型说了什么。
 
-## 目录
+## 每个判断需要什么证据
 
-1. [第一支柱：评测驱动开发（Evals）—— 防止“改好一个 Prompt 搞坏十个场景”](#第1章第一支柱评测驱动开发evals)
-2. [第二支柱：多层纵深防御护栏（Layered Guardrails）](#第2章第二支柱多层纵深防御护栏)
-3. [第三支柱：可观测性（Tracing）、上下文预算与 Token 成本控制](#第3章第三支柱可观测性tracing上下文预算与-token-成本控制)
+| 问题 | 检查对象 | 仓库入口 |
+| --- | --- | --- |
+| 源单能否参与排产 | 缺工艺、未知机台是否隔离；缺 BOM 是否警告 | [体检与齐套测试](../../tests/test_data_health_and_kitting.py) |
+| 候选计划是否满足已建模的要求 | 求解状态、工序顺序、物料时点、停机及冻结约束 | [求解与独立校验测试](../../tests/test_ortools_solver.py) |
+| 场景改动带来了什么 | 固定快照后比较延期、完工跨度和移动订单 | [10 个离线场景](../../evals/README.md) |
+| 模型有没有理解指令 | 对照标注的单号、机台、时段及预期工具调用 | [规则翻译器和总控](../../src/aps_agent_foundry/agents/orchestrator.py) |
+| 业务是否接受方案 | 记录计划员改动、批准版本、实际交付与失败回执 | [企业试点访谈](../00-discovery/enterprise-interview-and-scoping-handbook.md) |
 
----
+前三项有离线检查。研究在线行为时，可另选 20–50 条经计划员标注的常规、歧义、异常指令，固定快照和模型配置，分别记录字段准确率、必需工具调用率、护栏误拦与漏拦。真实业务收益需要在约定周期内用实际执行数据核算。
 
-## 第1章：第一支柱：评测驱动开发（Evals）
+## 复现实验
 
-普通软件有单元测试（Unit Tests），而智能体系统既包含**确定性代码（连接器、求解器）**，又包含**概率性大脑（大模型理解与工具调用）**。只靠人手工聊两句测试，上线后一定会在某个新改动的提示词里翻车。
-
-本仓库在 [`evals/`](../../evals/) 目录下示范了**工业排产两层评测体系**：
-
-### 层级 1：确定性业务与安全场景回归（100% 离线毫秒级，已接入 CI！）
-在 [`evals/scheduling_scenarios.json`](../../evals/scheduling_scenarios.json) 中沉淀了 **10 类核心工厂场景**：
-1. 常规排产零冲突验证
-2. 急单高权重插队优先交付验证
-3. 设备故障/检修停机窗口避让验证
-4. 原材料短缺等待采购在途到料约束
-5. 脏数据（缺失工艺路线订单）自动隔离验证
-6. 过长停机导致无可行解（`INFEASIBLE`）的优雅报错
-7. 恶意 SQL 注入请求被输入护栏拦截验证
-8. 多情景对比方案指标验证
-9. 已开工/冻结窗口任务不可变性验证（`R-FREEZE-001`）
-10. 固定目标配置切换验证（`objective_profile_id = "makespan_first"`）
-
-每次修改求解器、齐套算法或护栏代码后，运行 `uv run pytest tests/test_eval_scenarios.py -v`，1 秒内自动重跑全套 10 个场景，绝不允许任何回归退化！
-
-### 工业级五层验收体系与公平历史回放原则（关键避坑！）
-
-参考 [Stage 0 企业访谈手册第 12 章](../00-discovery/enterprise-interview-and-scoping-handbook.md#1-核心结论与使用方法)，真实工厂上线验收必须分五层推进，禁止拿单次离线跑分充当全部收益：
-1. **五层递进验收**：① 数据与接入（关联率/延迟/取消同步） ➔ ② 计划可执行性（硬约束违例为 0、冻结变更数为 0） ➔ ③ 离线方案质量（加权延期、总跨度、**计划扰动量 `moved_orders`**） ➔ ④ 人机协同效果（计划员审核时长、人工修改率） ➔ ⑤ 运行与发布可靠性（幂等防重单、部分失败对账、单任务 Token 成本）。
-2. **时点 `T` 历史公平回放铁律**：回放历史某天排产效果时，**只允许输入时刻 `T` 当时已知的订单、库存和故障信息**；严禁把 `T` 之后才发生的到货延期或临时维修“穿越”塞入输入！若企业缺历史快照，应诚实改用**前向影子运行（Shadow Mode）**对比。
-3. **离线指标 ≠ 实绩收益**：离线算出的“预计延期减少”是模型内对比；真实交付提升必须以现场实绩观察周期统计为准。
-
-### 层级 2：大模型意图提取与端到端工具轨迹评测（在线/发版前运行）
-当你迭代修改 `constraint_translator_agent` 的提示词或更换国产大模型（如 DeepSeek ⇄ Qwen）时，建议构建 20~50 条带人工标注标准答案的语音/文本指令集，重点统计 3 个指标：
-1. **结构化参数准确率**：自然语言提取出的 `urgent_order_ids`、`maintenance_machine`、`maint_start_hour` 是否与人工标注完全一致？
-2. **工具调用合规率**：是否每次都先调用了数据体检/齐套，有没有出现大模型绕开求解器自己编造排期表的情况？
-3. **护栏误杀率与拦截率**：正常排产对话误触发率应为 `0%`，越权改表指令拦截率应为 `100%`。
-
----
-
-## 第2章：第二支柱：多层纵深防御护栏
-
-单靠 Prompt 里写“请你一定要注意安全”是靠不住的，生产系统必须建立**代码级纵深防线**：
-
-```mermaid
-flowchart LR
-    In["用户输入"] --> G1["1. Input Guardrail<br/>屏蔽无关闲聊与 SQL 注入"]
-    G1 --> Agent["2. Agent 思考与工具编排<br/>max_turns 防死循环限制"]
-    Agent --> Tool["3. Tool 安全边界<br/>ERP 账号物理只读 + FastMCP readOnlyHint"]
-    Tool --> Val["4. 数学独立验证器<br/>validator.py 复核零冲突与不漏单"]
-    Val --> G2["5. Output Guardrail<br/>严禁谎称未经审批的回写成功"]
-    G2 --> HITL["6. HITL 审批门禁<br/>needs_approval=True 暂停等人类签字"]
+```bash
+uv run pytest -v tests/test_eval_scenarios.py
+uv run pytest -v tests/test_ortools_solver.py
 ```
 
-本仓库代码对应关系：
-* **输入/输出护栏**：[`src/aps_agent_foundry/agents/guardrails.py`](../../src/aps_agent_foundry/agents/guardrails.py)
-* **独立数学验证器**：[`src/aps_agent_foundry/solver/validator.py`](../../src/aps_agent_foundry/solver/validator.py)
-* **人类审批拦截与 `RunState` 恢复**：[`src/aps_agent_foundry/agents/tools.py`](../../src/aps_agent_foundry/agents/tools.py) & [`examples/03_hitl_approval_flow.py`](../../examples/03_hitl_approval_flow.py)
+优先阅读场景 07 与 09。长检修的输入预期得到 `INFEASIBLE`，测试通过表示系统正确识别了不可行性。冻结场景则要求一个具体工序仍在指定机台和时段执行。[场景输入](../../evals/scheduling_scenarios.json) · [测试断言](../../tests/test_eval_scenarios.py)
 
----
+进行历史回放时，双方都只使用时点 T 当时已知的订单、库存和检修安排。找不到可还原的历史快照时，改为前向影子运行：保留人工派工，记录同一时点的候选计划和后续实绩。比较急单效果时还要列出被挤占的普通订单。
 
-## 第3章：第三支柱：可观测性（Tracing）、上下文预算与 Token 成本控制
+## 护栏、复核与审批各检查什么
 
-### 3.1 Trace 全链路监控与隐私合规（不再盲人摸象）
-* **使用 OpenAI 官方 API**：SDK 自动生成完整 Trace，在 [https://platform.openai.com/traces](https://platform.openai.com/traces) 可逐毫秒查看每次子智能体调用与 Tool 入参。**注意**：默认 Tracing 会捕获输入输出载荷，涉及敏感厂内数据时须按企业要求配置 `trace_include_sensitive_data=False` 或先做匿名化脱敏。
-* **使用国产或内网私有模型**：建议开启 `config.py` 中的本地关闭 OpenAI 上传开关（`set_tracing_disabled(True)`），同时结合 SDK 的 `RunHooks` / `TracingProcessor` 或 OpenTelemetry 把关键轨迹（`trace_id`, `tool_name`, `duration_ms`, `tokens`）写入本地结构化 JSON 日志，方便复盘成本与耗时瓶颈。
+- **输入与输出**　输入护栏用正则匹配一组危险 SQL 形式。输出护栏匹配这些形式及 `app_sec=` 片段。权限校验、全面的敏感字段识别、对自然语言发布声明的核验都需要应用层另行设计。[护栏实现](../../src/aps_agent_foundry/agents/guardrails.py)
+- **计划复核**　求解后读取 `validation.violations`。收到 `UNKNOWN` 时，应保留“尚无结论”的状态。若返回可行解，仍需逐项核对已建模的规则。[校验器](../../src/aps_agent_foundry/solver/validator.py)
+- **发布**　写回工具触发 SDK 审批，批准后生成模拟回执。同一进程内重复提交相同幂等键会得到 `SKIPPED_DUPLICATE`。生产环境还需持久化、权限校验与并发控制。[审批示例](../../examples/03_hitl_approval_flow.py) · [发布测试](../../tests/test_agent_wiring_and_hitl.py)
 
-### 3.2 工业场景上下文窗口预算（Context Budgeting）三大黄金技巧
-1. **传摘要编号，不传原始大表**：把几千行金蝶数据留在本地内存/数据库快照里（`snapshot_id`），工具只给 Agent 返回统计摘要（如“共 28 单待排，1 单脏数据被隔离，3 单缺料，详见明细表”），单次请求上下文能压缩 **90% 以上**！
-2. **用 `max_turns` 防死循环失控**：调用 `Runner.run(agent, prompt, max_turns=8)`，防止模型在某个报错工具上反复重试烧光 API 额度。
-3. **高低搭配模型路由**：简单分类、护栏安检、参数提取用低成本高响应模型；复杂的多方案权衡解读与汇报总结用高智能旗舰模型。
+## 追踪一次异常回复
+
+例如模型回复“所有急单都按期”，先找它使用的快照，再找求解工具的 `order_summaries`，最后核对回复是否忽略了 `delay_hours`。排查记录至少包含快照、方案版本、工具名、耗时、求解状态、校验结果和错误发生的步骤。
+
+SDK tracing 可帮助查看调用顺序。对敏感输入输出，应按环境配置采集范围；本仓库使用自定义端点且缺少 OpenAI 密钥时，会关闭 OpenAI tracing。工具本身会返回计划明细，因此试点还要确认哪些字段允许进入模型上下文。[模型配置](../../src/aps_agent_foundry/config.py) · [SDK 追踪文档](https://openai.github.io/openai-agents-python/zh/tracing/)
+
+统计成本时分别计量模型输入/输出 token、工具耗时与 CP-SAT 求解时间。可以用 `max_turns` 限制单次运行轮数，大快照留在业务系统中，按需返回摘要和可复查的标识。

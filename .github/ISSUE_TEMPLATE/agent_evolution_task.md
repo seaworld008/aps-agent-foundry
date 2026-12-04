@@ -1,30 +1,20 @@
 ---
-name: Agent-First Evolution Task
-about: Structured specification for an AI coding agent to safely evolve this repository.
-title: "[Agent Task] <type>: <concise goal>"
+name: Agent 维护任务
+about: 为编码助手提供可复核的目标、实现边界和验收条件。
+title: "[Agent Task] "
 labels: agent-task
 ---
 
-## Objective
-Clear single-sentence goal for the coding agent.
+## 目标与用户场景
 
-## Context Pointers (Load First)
-- Read `AGENTS.md`
-- Read `docs/REPO_MAP.md`
-- Relevant module(s): `src/aps_agent_foundry/...`
+谁遇到了什么问题？完成后可以观察到什么变化？
 
-## Invariants That Must Not Break
-- Dual-Engine Law (LLM never hand-calculates schedule times)
-- Read-only ERP default & `needs_approval=True` for write-backs
-- `AGENTS.md` stays <= 200 lines
+## 入口与范围
 
-## Files Allowed / Expected to Change
-- `...`
+- 项目契约与源码地图见根目录的 `AGENTS.md` 和 `docs/REPO_MAP.md`。
+- 涉及哪些模块、数据、文档或决策？
+- 哪些接口、已建模的约束或调用方式需要兼容？
 
-## Required Verification Commands
-```bash
-uv run ruff check .
-uv run pytest -v
-uv run python scripts/verify_repo.py
-uv run python examples/01_offline_solver_demo.py
-```
+## 如何验收
+
+给出脱敏输入、预期结果、对应测试和需要人工核实的部分。提交前运行项目约定的四项检查。

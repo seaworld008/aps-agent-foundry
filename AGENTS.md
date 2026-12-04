@@ -25,6 +25,7 @@ uv run python examples/01_offline_solver_demo.py # Zero-API-key offline solver s
 
 ## 4. Progressive Disclosure Map
 Load only what your current task needs instead of reading every file:
+- **Learning paths and source walkthrough**: [docs/README.md](docs/README.md)
 - **Full directory & ownership map**: [docs/REPO_MAP.md](docs/REPO_MAP.md)
 - **How agents should evolve this repo**: [docs/EVOLUTION.md](docs/EVOLUTION.md)
 - **Architecture decisions (ADRs)**: [docs/adr/](docs/adr/)

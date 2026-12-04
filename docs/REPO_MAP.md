@@ -1,75 +1,49 @@
-# Repository Map (`docs/REPO_MAP.md`)
+# 仓库地图
 
-> Living 1-hop directory & ownership index for humans and AI coding agents. Update this file in the same PR whenever any module, document, example, or eval is added, moved, or removed.
+[仓库首页](../README.md) / [文档中心](README.md) / 文件与职责
 
-## 1. Root Governance & Tooling
+学习顺序见[文档中心](README.md)。要追踪一次调用或评估某项修改，用下表查找实现和验证入口。新增、移动或重命名模块、文档、示例、评测文件时，同步更新本页。
 
-| Path | Purpose | Maintainer Contract |
-| :--- | :--- | :--- |
-| `README.md` | Project showcase, Dual-Engine diagram, Quickstart A/B, learning map | Keep quickstart commands runnable and tested in CI |
-| `AGENTS.md` | Canonical Agent-First contract (invariants, commands, PR rules) | Strictly `<= 200` lines (enforced by `scripts/verify_repo.py`) |
-| `CLAUDE.md` | Thin shim pointing Claude Code to `AGENTS.md` | Never duplicate rules from `AGENTS.md` |
-| `.github/copilot-instructions.md` | Thin shim pointing Copilot to `AGENTS.md` | Never duplicate rules from `AGENTS.md` |
-| `pyproject.toml` | Package definition, `uv`/PEP 621 dependencies, Ruff & Pytest rules | Requires Python `>= 3.11` |
-| `.env.example` | Sanitized environment variable template (OpenAI, compatible LLM, Kingdee) | Never put real credentials here |
-| `CHANGELOG.md` | Keep a Changelog + SemVer release history | Update `[Unreleased]` on every functional PR |
-| `CONTRIBUTING.md` | Dual human + AI agent contribution workflow | Keep aligned with CI gates |
-| `LICENSE` | MIT License | Copyright (c) 2026 SeaWorld |
+## 源码与测试
 
-## 2. Documentation & Architecture Decisions (`docs/`)
+| 职责 | 实现 | 从哪里验证 |
+| --- | --- | --- |
+| 包与配置 | [包版本](../src/aps_agent_foundry/__init__.py)、[模型与环境变量](../src/aps_agent_foundry/config.py)、[配置模板](../.env.example) | [对话示例](../examples/02_mini_aps_agent.py) |
+| 领域模型 | [快照、齐套、约束、计划与回执](../src/aps_agent_foundry/schemas.py) | [标准样例](../data/sample_factory/)、[快照加载检查](../scripts/verify_repo.py) |
+| 读取数据 | [连接器协议](../src/aps_agent_foundry/connectors/base.py)、[本地 JSON](../src/aps_agent_foundry/connectors/sample_factory.py)、[金蝶 K/3 Cloud](../src/aps_agent_foundry/connectors/kingdee_k3cloud.py) | [模拟 HTTP 响应与分页测试](../tests/test_kingdee_connector.py) |
+| 准备求解 | [主数据体检](../src/aps_agent_foundry/services/data_health.py)、[物料齐套分配](../src/aps_agent_foundry/services/kitting.py) | [体检与等料测试](../tests/test_data_health_and_kitting.py) |
+| 计算与复核 | [CP-SAT 求解器](../src/aps_agent_foundry/solver/ortools_aps.py)、[独立校验器](../src/aps_agent_foundry/solver/validator.py) | [冻结、停机、机台重叠与状态测试](../tests/test_ortools_solver.py) |
+| 模型编排 | [团队与委派](../src/aps_agent_foundry/agents/orchestrator.py)、[函数工具与模拟回执](../src/aps_agent_foundry/agents/tools.py)、[输入输出护栏](../src/aps_agent_foundry/agents/guardrails.py) | [工具注册、审批标记与幂等测试](../tests/test_agent_wiring_and_hitl.py) |
+| 跨进程工具 | [MCP 服务与 CLI](../src/aps_agent_foundry/mcp_server/erp_mes_mcp.py) | [MCP 客户端示例](../examples/04_mcp_client_demo.py) |
+| 场景回归 | [评测说明](../evals/README.md)、[场景输入与预期](../evals/scheduling_scenarios.json) | [参数化测试](../tests/test_eval_scenarios.py) |
 
-| Path | Audience | Topic |
-| :--- | :--- | :--- |
-| `docs/REPO_MAP.md` | Humans & Agents | This living map of all files and module boundaries |
-| `docs/EVOLUTION.md` | Agents & Maintainers | Playbook for evolving connectors, solver constraints, MCP tools, and docs safely |
-| `docs/00-discovery/enterprise-interview-and-scoping-handbook.md` | Sales, PMC, IT & Devs | Stage 0 field discovery: 12 P0 + 30 BIZ + 16 IT checks, Route A/B/C/D, rule cards, templates |
-| `docs/01-architecture/kingdee-aps-blueprint.md` | Business & Architects | End-to-end blueprint, Dual-Engine law, 9-state plan lifecycle, publish safeguards |
-| `docs/02-tutorials/openai-agents-sdk-zero-to-one.md` | Beginners & Devs | Zero-to-one OpenAI Agents SDK 6-building-block tutorial + domestic LLM setup |
-| `docs/03-integrations/kingdee-erp-mes-and-ortools.md` | ERP/MES & Backend Devs | Kingdee version matrix, K/3 Cloud field dictionary, paginated client, MCP, OR-Tools |
-| `docs/04-ecosystem/mcp-tools-skills-decision-guide.md` | Architects & Learners | When to choose `@function_tool` vs MCP vs Agent Skills vs Code Sandbox vs RAG vs Multi-Agent/A2A |
-| `docs/04-ecosystem/evals-guardrails-observability.md` | Production Engineers | Evals, layered guardrails, HITL approval, Tracing & cost budgeting |
-| `docs/05-learning-path/official-resources-and-30day-plan.md` | Learners | Plain-language 20-term glossary, curated official URLs, 30-day execution checklist |
-| `docs/adr/ADR-001-dual-engine-llm-plus-ortools.md` | Architects & Agents | Why LLM never hand-calculates schedules and delegates to OR-Tools CP-SAT |
-| `docs/adr/ADR-002-canonical-staging-schema-and-mcp.md` | Architects & Agents | Why local `FactorySnapshot` staging + MCP decouples ERP vendors and protects ERP DBs |
-| `docs/adr/ADR-003-human-in-the-loop-erp-writeback.md` | Security & Agents | Why ERP accounts are read-only by default and write-backs require `needs_approval=True` |
-| `docs/adr/ADR-004-plan-lifecycle-freeze-and-idempotent-publish.md` | Architects & Agents | Approved objective profiles, `R-FREEZE-001` freeze locks, 5-state CP-SAT honesty & idempotent publish |
+## 数据、示例与插图
 
-## 3. Core Python Package (`src/aps_agent_foundry/`)
+- **快照输入**　[订单与排程零点标识](../data/sample_factory/orders.json)、[BOM 与库存](../data/sample_factory/bom_and_inventory.json)、[机台与工艺路线](../data/sample_factory/machines_and_routing.json)。
+- **离线入口**　[示例 01](../examples/01_offline_solver_demo.py)运行基线和重排，检查两版复核结果。[首页甘特图](assets/schedule-comparison.png)取自该示例的一次运行，输入或情景变化后按实际工序结果更新。
+- **模型入口**　[示例 02 · 两轮对话](../examples/02_mini_aps_agent.py)、[示例 03 · 人工审批](../examples/03_hitl_approval_flow.py)、[示例 04 · MCP 客户端](../examples/04_mcp_client_demo.py)。
 
-| Module | Responsibility | External Boundaries / Invariants |
-| :--- | :--- | :--- |
-| `src/aps_agent_foundry/__init__.py` | Package version (`__version__`) | No side effects on import |
-| `src/aps_agent_foundry/config.py` | `.env` loader + `build_model()` for OpenAI / compatible LLMs | Auto-disables OpenAI trace upload if custom endpoint without `OPENAI_API_KEY` |
-| `src/aps_agent_foundry/schemas.py` | Canonical Pydantic v2 domain & schedule schemas | Vendor-agnostic; zero raw Kingdee field names |
-| `src/aps_agent_foundry/connectors/base.py` | `ERPConnector` protocol (`load_snapshot`) | All ERP/MES/Excel sources implement this interface |
-| `src/aps_agent_foundry/connectors/sample_factory.py` | Loads sanitized JSON fixtures from `data/sample_factory/` | Explicit `encoding="utf-8"` |
-| `src/aps_agent_foundry/connectors/kingdee_k3cloud.py` | Paginated read-only Kingdee K/3 Cloud WebAPI collector | Injects `requests.Session` for unit testing; read-only queries |
-| `src/aps_agent_foundry/services/data_health.py` | Pre-scheduling data health auditor | Isolates missing routing/BOM/qty anomalies before solver runs |
-| `src/aps_agent_foundry/services/kitting.py` | Priority-aware material kitting & incoming PO arrival calculator | Outputs deterministic `earliest_start_hour` per order |
-| `src/aps_agent_foundry/solver/ortools_aps.py` | Google OR-Tools CP-SAT multi-stage scheduling engine | Enforces material readiness, step sequence, downtime blocks, `NoOverlap` |
-| `src/aps_agent_foundry/solver/validator.py` | Independent deterministic mathematical schedule verifier | Re-verifies zero overlap, precedence, kitting, maintenance, completeness |
-| `src/aps_agent_foundry/mcp_server/erp_mes_mcp.py` | MCP v2 `MCPServer` exposing 4 read-only APS tools (`stdio` / `streamable-http`) | Explicit `ToolAnnotations(readOnlyHint=True, destructiveHint=False)` |
-| `src/aps_agent_foundry/agents/tools.py` | `@function_tool` wrappers + `needs_approval=True` ERP write-back guard | Simulated safe dry-run write-back with audit payload |
-| `src/aps_agent_foundry/agents/guardrails.py` | Input scope/SQLi guardrail + output safety audit guardrail | Blocks destructive SQL & fabricated unapproved write claims |
-| `src/aps_agent_foundry/agents/orchestrator.py` | Multi-agent Manager Pattern (`create_aps_agent_team`) | 1 Supervisor + 3 Specialists via `as_tool()` + guardrails |
+## 文档目录
 
-## 4. Data, Examples, Evals, Tests, Scripts & CI
+| 位置 | 内容 |
+| --- | --- |
+| [文档中心](README.md) | 阅读路径及一张订单的源码追踪 |
+| [现场访谈](00-discovery/enterprise-interview-and-scoping-handbook.md) · [专题核查表](00-discovery/field-checklists.md) | 首访 12 问、四种路线、业务与 IT 证据、规则卡、责任分工 |
+| [系统架构](01-architecture/kingdee-aps-blueprint.md) | 数据流、求解与审批边界、试点规划 |
+| [SDK 教程](02-tutorials/openai-agents-sdk-zero-to-one.md) | 工具、结构化条件、多轮运行与审批 |
+| [数据与求解](03-integrations/kingdee-erp-mes-and-ortools.md) | 金蝶映射、MCP、约束和目标函数 |
+| [选型](04-ecosystem/mcp-tools-skills-decision-guide.md) · [评测与追踪](04-ecosystem/evals-guardrails-observability.md) | 接口选择、质量指标与发布验证 |
+| [学习计划](05-learning-path/official-resources-and-30day-plan.md) | 术语、官方资料与 30 天练习 |
+| [决策索引](adr/README.md) | [双引擎](adr/ADR-001-dual-engine-llm-plus-ortools.md)、[快照与 MCP](adr/ADR-002-canonical-staging-schema-and-mcp.md)、[审批](adr/ADR-003-human-in-the-loop-erp-writeback.md)、[冻结与发布](adr/ADR-004-plan-lifecycle-freeze-and-idempotent-publish.md) |
+| [维护工作流](EVOLUTION.md) | 扩展连接器、修改规则、升级依赖和验收 |
 
-| Path | Purpose |
-| :--- | :--- |
-| `data/sample_factory/orders.json` | 5 sample manufacturing orders (including 1 intentional dirty-data record `MO20261205`) |
-| `data/sample_factory/bom_and_inventory.json` | Sample BOM lines, warehouse stock, and incoming PO arrivals |
-| `data/sample_factory/machines_and_routing.json` | Sample multi-stage machine routings and shift horizon |
-| `examples/01_offline_solver_demo.py` | Zero-API-key end-to-end health check, kitting, OR-Tools solve & validation demo |
-| `examples/02_mini_aps_agent.py` | Multi-turn OpenAI Agents SDK + `SQLiteSession` APS orchestrator demo |
-| `examples/03_hitl_approval_flow.py` | Interactive `needs_approval=True` interruption & `RunState` resume demo |
-| `examples/04_mcp_client_demo.py` | `MCPServerStdio` connecting OpenAI Agents SDK to `erp_mes_mcp.py` |
-| `evals/README.md` | Evaluation methodology & scenario schema guide |
-| `evals/scheduling_scenarios.json` | 10 regression scenarios (solver feasibility, freeze locks, profiles, rush priority, downtime, guardrails) |
-| `tests/test_data_health_and_kitting.py` | Unit tests for dirty-data isolation & kitting allocation |
-| `tests/test_ortools_solver.py` | Unit tests for OR-Tools constraints, infeasibility & validator bug detection |
-| `tests/test_kingdee_connector.py` | Unit tests for Kingdee auth, pagination & error handling (mocked HTTP) |
-| `tests/test_agent_wiring_and_hitl.py` | Offline unit tests for Agent wiring, `needs_approval=True`, guardrails & FastMCP tools |
-| `tests/test_eval_scenarios.py` | Parametrized regression suite driven by `evals/scheduling_scenarios.json` |
-| `scripts/verify_repo.py` | Automated repo health gate (`AGENTS.md` size, link integrity, py_compile, sample schema) |
-| `.github/workflows/ci.yml` | GitHub Actions pipeline running `ruff`, `pytest`, `verify_repo.py`, and `01_offline_solver_demo.py` |
+## 工程与协作入口
+
+| 文件 | 用途 |
+| --- | --- |
+| [AGENTS.md](../AGENTS.md) · [Claude](../CLAUDE.md) · [Copilot](../.github/copilot-instructions.md) | 项目约束与编码助手入口 |
+| [贡献指南](../CONTRIBUTING.md) · [PR 模板](../.github/PULL_REQUEST_TEMPLATE.md) | 分支、提交、变更说明与检查命令 |
+| [Agent 任务模板](../.github/ISSUE_TEMPLATE/agent_evolution_task.md) · [集成需求模板](../.github/ISSUE_TEMPLATE/feature_or_connector.md) | 描述业务场景和验收条件 |
+| [包定义](../pyproject.toml) · [依赖锁](../uv.lock) | Python 环境、CLI 和开发工具 |
+| [仓库检查](../scripts/verify_repo.py) · [CI 工作流](../.github/workflows/ci.yml) | 文档路径、编译、快照加载和离线执行 |
+| [变更记录](../CHANGELOG.md) · [许可证](../LICENSE) | 版本历史与 MIT 许可 |
