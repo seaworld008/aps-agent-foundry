@@ -172,5 +172,243 @@
       "min_scheduled_orders": 4,
       "validation_passed": true
     }
+  },
+  {
+    "id": "eval_11_reel_setup",
+    "kind": "cable",
+    "overrides": {},
+    "constraints": {},
+    "expected": {
+      "solver_status": "OPTIMAL",
+      "validation_passed": true,
+      "task_count": 2,
+      "finish_min": 30
+    }
+  },
+  {
+    "id": "eval_12_shift_and_downtime",
+    "kind": "cable",
+    "overrides": {
+      "shifts": [
+        {
+          "machine_id": "TW",
+          "start_min": 10,
+          "end_min": 25
+        },
+        {
+          "machine_id": "TW",
+          "start_min": 35,
+          "end_min": 60
+        }
+      ]
+    },
+    "constraints": {
+      "urgent_order_ids": [
+        "A"
+      ],
+      "downtime": [
+        {
+          "machine_id": "TW",
+          "start_min": 35,
+          "end_min": 40
+        }
+      ]
+    },
+    "expected": {
+      "solver_status": "OPTIMAL",
+      "validation_passed": true,
+      "task_count": 2,
+      "finish_min": 55
+    }
+  },
+  {
+    "id": "eval_13_shortage",
+    "kind": "cable",
+    "overrides": {
+      "inventory": []
+    },
+    "constraints": {},
+    "expected": {
+      "solver_status": "INFEASIBLE",
+      "validation_passed": false,
+      "task_count": 0,
+      "shortage_qty": 400
+    }
+  },
+  {
+    "id": "eval_14_frozen",
+    "kind": "cable",
+    "overrides": {
+      "frozen_tasks": [
+        {
+          "order_id": "A",
+          "reel_no": 2,
+          "step_seq": 1,
+          "machine_id": "TW",
+          "start_min": 0,
+          "end_min": 15
+        }
+      ]
+    },
+    "constraints": {},
+    "expected": {
+      "solver_status": "OPTIMAL",
+      "validation_passed": true,
+      "task_count": 2,
+      "finish_min": 30
+    }
+  },
+  {
+    "id": "eval_15_unavailable",
+    "kind": "cable",
+    "overrides": {},
+    "constraints": {
+      "downtime": [
+        {
+          "machine_id": "TW",
+          "start_min": 0,
+          "end_min": 59
+        }
+      ]
+    },
+    "expected": {
+      "solver_status": "INFEASIBLE",
+      "validation_passed": false,
+      "task_count": 0
+    }
+  },
+  {
+    "id": "eval_16_timeout",
+    "kind": "cable",
+    "overrides": {},
+    "constraints": {},
+    "time_limit_seconds": 0,
+    "expected": {
+      "solver_status": "UNKNOWN",
+      "validation_passed": false,
+      "task_count": 0
+    }
+  },
+  {
+    "id": "eval_17_tail",
+    "kind": "cable",
+    "overrides": {
+      "orders": [
+        {
+          "order_id": "A",
+          "product_code": "P",
+          "quantity_m": 250,
+          "reel_m": 100,
+          "due_min": 30
+        }
+      ]
+    },
+    "constraints": {},
+    "expected": {
+      "solver_status": "INFEASIBLE",
+      "validation_passed": false,
+      "task_count": 0
+    }
+  },
+  {
+    "id": "eval_18_legacy_shortage_overtime",
+    "kind": "legacy_shortage",
+    "order_id": "MO20261202",
+    "material": "M-CHIP",
+    "expected": {
+      "blocked_order_ids": [
+        "MO20261202"
+      ],
+      "solver_status": "INFEASIBLE"
+    }
+  },
+  {
+    "id": "eval_19_construction_budget",
+    "kind": "cable",
+    "overrides": {
+      "orders": [
+        {
+          "order_id": "A",
+          "product_code": "P",
+          "quantity_m": 1000000,
+          "reel_m": 1,
+          "due_min": 30
+        }
+      ],
+      "inventory": [
+        {
+          "material_code": "wire",
+          "on_hand": 2000000
+        }
+      ]
+    },
+    "expected": {
+      "solver_status": "UNKNOWN",
+      "validation_passed": false,
+      "task_count": 0
+    }
+  },
+  {
+    "id": "eval_20_frozen_material_conflict",
+    "kind": "cable",
+    "overrides": {
+      "inventory": [],
+      "frozen_tasks": [
+        {
+          "order_id": "A",
+          "reel_no": 1,
+          "step_seq": 1,
+          "machine_id": "TW",
+          "start_min": 0,
+          "end_min": 15
+        }
+      ]
+    },
+    "expected": {
+      "solver_status": "MODEL_INVALID",
+      "validation_passed": false,
+      "task_count": 0
+    }
+  },
+  {
+    "id": "eval_21_unknown_extracted_order",
+    "kind": "cable_intent",
+    "text": "先保 CBL-02",
+    "aliases": {
+      "ORDER_002": "CBL-02"
+    },
+    "extraction": {
+      "urgent": [
+        "ORDER_099"
+      ],
+      "windows": [],
+      "clarification": ""
+    },
+    "expected": {
+      "error": "原文"
+    }
+  },
+  {
+    "id": "eval_22_ambiguous_downtime",
+    "kind": "cable_intent",
+    "text": "SHEATH-1 下午检修",
+    "aliases": {
+      "MACHINE_002": "SHEATH-1"
+    },
+    "extraction": {
+      "urgent": [],
+      "windows": [
+        {
+          "machine": "MACHINE_002",
+          "day": "当日",
+          "start_clock": "14:00",
+          "end_clock": "15:00"
+        }
+      ],
+      "clarification": ""
+    },
+    "expected": {
+      "error": "写明检修起止时刻"
+    }
   }
 ]

@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 
 class ProductionOrder(BaseModel):
@@ -15,7 +15,7 @@ class ProductionOrder(BaseModel):
     product_code: str = Field(description="成品物料编码，如 P-101")
     product_name: str = Field(default="", description="成品名称")
     qty: int = Field(gt=0, description="待排剩余计划生产数量")
-    due_hour: int = Field(ge=0, description="距离排产零点的承诺交期小时数")
+    due_hour: int = Field(description="距离排产零点的承诺交期小时数")
     priority: int = Field(default=1, ge=1, description="基础业务优先级（越大越重要）")
     status: str = Field(default="released", description="订单状态：released/started")
 
@@ -87,7 +87,8 @@ class OrderKittingResult(BaseModel):
     order_id: str
     product_code: str
     is_kitted_now: bool
-    earliest_start_hour: int = Field(ge=0)
+    earliest_start_hour: int | None = Field(ge=0)
+    supply_status: Literal["ON_HAND", "INCOMING", "BLOCKED"] = "ON_HAND"
     shortage_details: list[str] = Field(default_factory=list)
 
 
@@ -100,8 +101,10 @@ class KittingReport(BaseModel):
     def get_earliest_start(self, order_id: str) -> int:
         for item in self.results:
             if item.order_id == order_id:
+                if item.earliest_start_hour is None:
+                    raise ValueError(f"工单 {order_id} 物料供应不足")
                 return item.earliest_start_hour
-        return 0
+        raise ValueError(f"工单 {order_id} 缺少齐套记录")
 
 
 class FrozenTaskLock(BaseModel):
@@ -192,13 +195,12 @@ class SchedulePlan(BaseModel):
     snapshot_id: str
     plan_version: str = "v1"
     objective_profile_id: str = "due_date_first"
-    lifecycle_state: Literal["DRAFT", "APPROVED", "PUBLISHED", "STALE", "PARTIAL_FAILURE"] = (
-        "DRAFT"
-    )
+    lifecycle_state: Literal["DRAFT", "APPROVED", "PUBLISHED", "STALE", "PARTIAL_FAILURE"] = "DRAFT"
     solver_status: Literal["OPTIMAL", "FEASIBLE", "INFEASIBLE", "UNKNOWN", "MODEL_INVALID"]
     makespan_hours: int = 0
     total_delayed_orders: int = 0
     total_delay_hours: int = 0
+    blocked_order_ids: list[str] = Field(default_factory=list)
     order_summaries: list[OrderScheduleSummary] = Field(default_factory=list)
     gantt_tasks: list[ScheduledTask] = Field(default_factory=list)
     validation: ScheduleValidationResult = Field(
@@ -217,3 +219,131 @@ class PublishReceipt(BaseModel):
     deduplicated: bool = False
     status: Literal["SUCCESS", "SKIPPED_DUPLICATE", "FAILED"]
     note: str = ""
+
+
+# Minute-based cable contracts. Order and delivery reel lengths are measured in metres.
+Code = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+Minute = Annotated[int, Field(ge=0)]
+PositiveInt = Annotated[int, Field(gt=0)]
+SolverStatus = Literal["OPTIMAL", "FEASIBLE", "INFEASIBLE", "UNKNOWN", "MODEL_INVALID"]
+
+
+class CableRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+
+class CableOrder(CableRecord):
+    order_id: Code
+    product_code: Code
+    quantity_m: PositiveInt
+    reel_m: PositiveInt
+    due_min: int
+    priority: PositiveInt = 1
+
+
+class CableBomItem(CableRecord):
+    product_code: Code
+    material_code: Code
+    unit: Code = "单位"
+    qty_per_m: float = Field(gt=0)
+
+
+class CableInventory(CableRecord):
+    material_code: Code
+    unit: Code = "单位"
+    on_hand: float = Field(ge=0)
+    incoming_qty: float = Field(default=0, ge=0)
+    arrival_min: Minute = 0
+
+
+class CableRouting(CableRecord):
+    product_code: Code
+    step_seq: PositiveInt
+    process_name: Code
+    machine_id: Code
+    speed_m_per_min: float = Field(gt=0)
+    setup_min: Minute = 0
+
+
+class MachineWindow(CableRecord):
+    machine_id: Code
+    start_min: Minute
+    end_min: PositiveInt
+
+    @model_validator(mode="after")
+    def positive_interval(self) -> Self:
+        if self.end_min <= self.start_min:
+            raise ValueError("结束分钟必须大于开始分钟")
+        return self
+
+
+class CableFreeze(MachineWindow):
+    order_id: Code
+    reel_no: PositiveInt
+    step_seq: PositiveInt
+
+
+class CableSnapshot(CableRecord):
+    snapshot_id: Code
+    origin: AwareDatetime
+    orders: list[CableOrder] = Field(min_length=1)
+    bom: list[CableBomItem]
+    inventory: list[CableInventory]
+    routings: list[CableRouting]
+    shifts: list[MachineWindow] = Field(min_length=1)
+    frozen_tasks: list[CableFreeze] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def unique_keys(self) -> Self:
+        for table, keys in (
+            ("订单", [row.order_id for row in self.orders]),
+            ("库存", [row.material_code for row in self.inventory]),
+            ("BOM", [(row.product_code, row.material_code) for row in self.bom]),
+            ("工艺", [(row.product_code, row.step_seq, row.machine_id) for row in self.routings]),
+            ("冻结", [(row.order_id, row.reel_no, row.step_seq) for row in self.frozen_tasks]),
+        ):
+            if len(keys) != len(set(keys)):
+                raise ValueError(f"{table}存在重复主键")
+        units = {row.material_code: row.unit for row in self.inventory}
+        for row in self.bom:
+            if units.setdefault(row.material_code, row.unit) != row.unit:
+                raise ValueError(f"物料 {row.material_code} 的单位不一致")
+        return self
+
+
+class CableScenario(CableRecord):
+    urgent_order_ids: list[Code] = Field(default_factory=list)
+    downtime: list[MachineWindow] = Field(default_factory=list)
+
+
+class CableTask(CableFreeze):
+    product_code: Code
+    process_name: Code
+    length_m: PositiveInt
+    run_start_min: Minute
+
+
+class CableOrderResult(CableRecord):
+    order_id: Code
+    due_min: int
+    finish_min: Minute
+    delay_min: Minute
+
+
+class CableBlock(CableRecord):
+    order_id: Code
+    reason: str
+    material_code: str = ""
+    shortage_qty: float = 0
+
+
+class CablePlan(CableRecord):
+    snapshot_id: Code
+    plan_version: Code
+    scenario: CableScenario
+    solver_status: SolverStatus
+    validation: ScheduleValidationResult
+    tasks: list[CableTask] = Field(default_factory=list)
+    orders: list[CableOrderResult] = Field(default_factory=list)
+    blocked: list[CableBlock] = Field(default_factory=list)
+    message: str

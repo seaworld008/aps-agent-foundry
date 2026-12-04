@@ -7,7 +7,7 @@
 ## 接入新的 ERP 或 MES
 
 1. 核对工单行、物料、设备、计量单位和排程零点，收集脱敏的成功与异常响应。
-2. 实现 `ERPConnector.load_snapshot()`，在适配器内映射外部字段。注入 HTTP 会话或客户端，使认证失败、分页和空结果可离线测试。
+2. 小时级 ERP 映射实现 `ERPConnector.load_snapshot()`，在适配器内映射外部字段。注入 HTTP 会话或客户端，使认证失败、分页和空结果可离线测试。
 3. 把快照交给现有体检及求解入口。若新来源需要额外字段，先明确对既有样例和调用方的影响，再更新模型。
 4. 在集成文档说明支持的字段、权限、样本边界和验证方法，补全仓库地图。[连接器协议](../src/aps_agent_foundry/connectors/base.py) · [现有测试](../tests/test_kingdee_connector.py)
 
@@ -27,3 +27,7 @@
 教程提供可执行的命令与观察点，集成说明对应具体字段和测试，架构决策记录背景、备选方案与取舍。修改架构边界时新增编号连续的 ADR，链接被替代的决策。新增或更名文件时更新[仓库地图](REPO_MAP.md)，并检查原入口能否找到新位置。
 
 提交前运行[贡献指南](../CONTRIBUTING.md)列出的四项检查。
+
+## 线缆工作台的变更验收
+
+工单、盘长、班次和冻结字段同时影响七表导入、网页、MCP 和独立校验。先按[现场规则卡](00-discovery/field-checklists.md)确定单位和时间基准，补上[评测场景](../evals/README.md)与反例，再重跑 Excel / CSV 导入和试排。工艺或样例调整后，用 `uv run --with matplotlib python scripts/export_cable_figures.py` 重新生成首页甘特图与 CSV，核对[实验讲义](02-tutorials/rescheduling-lab.md)的数字。

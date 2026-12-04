@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added a local high-flex cable planning workbench with Excel/CSV imports, minute-based continuous-reel scheduling, independent validation, SVG and CSV outputs, and a reproducible field trial guide.
+- Added snapshot-bound language extraction, an approval-gated simulation, and read-only MCP tools for comparing cable plans.
+
+### Fixed
+
+- Block exhausted supply even with overtime, and map actual Kingdee due dates and remaining quantities in read-only ingestion.
+- The default MCP entry opens the cable pilot. The hourly teaching service is available as `aps-legacy-mcp`.
+
 ### Changed
 
 - Centered the system architecture diagram in the README.

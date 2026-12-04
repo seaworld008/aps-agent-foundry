@@ -56,6 +56,7 @@ source = { editable = "." }
 dependencies = [
     { name = "mcp" },
     { name = "openai-agents" },
+    { name = "openpyxl" },
     { name = "ortools" },
     { name = "pydantic" },
     { name = "python-dotenv" },
@@ -73,6 +74,7 @@ dev = [
 requires-dist = [
     { name = "mcp", specifier = ">=2.0" },
     { name = "openai-agents", specifier = ">=0.0.17" },
+    { name = "openpyxl", specifier = ">=3.1.5,<4" },
     { name = "ortools", specifier = ">=9.11" },
     { name = "pydantic", specifier = ">=2.10" },
     { name = "python-dotenv", specifier = ">=1.0" },
@@ -437,6 +439,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/8e/6c/78738fb5b5cba35e4de4b8c579ea28063ff6c60204d7102541e0193b5845/cryptography-51.0.0-pp312-pypy312_pp80-manylinux_2_34_aarch64.whl", hash = "sha256:ceab773e137cf710445de136cd4ac3f5befdd8bc88d11e109b2a59aad7c581ab", size = 4839400, upload-time = "2026-12-02T00:10:48.295Z" },
     { url = "https://files.pythonhosted.org/packages/a6/1c/c109bb1e931addb238846221c2c3a33aa058f7e909b1e59c822f4825de8e/cryptography-51.0.0-pp312-pypy312_pp80-manylinux_2_34_x86_64.whl", hash = "sha256:973d0073dfce49d4dfa13cec33bc3d01d771743ce8753822152f5b8c1e8350d4", size = 4878506, upload-time = "2026-12-02T00:10:50.257Z" },
     { url = "https://files.pythonhosted.org/packages/45/8f/32c5135592c1d4e645e55827ff0f7420f83c94ac7081c1c714e449de7d7a/cryptography-51.0.0-pp312-pypy312_pp80-win_amd64.whl", hash = "sha256:0078bf2dd3721c224299553d04cb6655ce80618346911c22bf98dab8e84aeaf2", size = 3930780, upload-time = "2026-12-02T00:10:51.942Z" },
+]
+
+[[package]]
+name = "et-xmlfile"
+version = "2.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/d3/38/af70d7ab1ae9d4da450eeec1fa3918940a5fafb9055e934af8d6eb0c2313/et_xmlfile-2.0.0.tar.gz", hash = "sha256:dab3f4764309081ce75662649be815c4c9081e88f0837825f90fd28317d4da54", size = 17234, upload-time = "2024-10-25T17:25:40.039Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c1/8b/5fe2cc11fee489817272089c4203e679c63b570a5aaeb18d852ae3cbba6a/et_xmlfile-2.0.0-py3-none-any.whl", hash = "sha256:7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa", size = 18059, upload-time = "2024-10-25T17:25:39.051Z" },
 ]
 
 [[package]]
@@ -909,6 +920,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/f9/a3/e1e4a466042299e1c8e7f14a4f545564e0340e20eaaa1f54bbe7cb28ffe7/openai_agents-0.26.2.tar.gz", hash = "sha256:407be549b076d5f9d8172ed09a664cc26dd66a083a64a55fe4a54d248ab42f26", size = 7182424, upload-time = "2026-12-01T18:48:06.627Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/79/13/15be8b41c38c1e85fb5197d4b19cb5f986a674930b39fb8da30fb9df1247/openai_agents-0.26.2-py3-none-any.whl", hash = "sha256:4475fdbb8851dd0767eb12fc3d8060147cd1ef0faed6c3749d273d9952c617cd", size = 1252943, upload-time = "2026-12-01T18:48:04.758Z" },
+]
+
+[[package]]
+name = "openpyxl"
+version = "3.1.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "et-xmlfile" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/3d/f9/88d94a75de065ea32619465d2f77b29a0469500e99012523b91cc4141cd1/openpyxl-3.1.5.tar.gz", hash = "sha256:cf0e3cf56142039133628b5acffe8ef0c12bc902d2aadd3e0fe5878dc08d1050", size = 186464, upload-time = "2024-06-28T14:03:44.161Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c0/da/977ded879c29cbd04de313843e76868e6e13408a94ed6b987245dc7c8506/openpyxl-3.1.5-py2.py3-none-any.whl", hash = "sha256:5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2", size = 250910, upload-time = "2024-06-28T14:03:41.161Z" },
 ]
 
 [[package]]

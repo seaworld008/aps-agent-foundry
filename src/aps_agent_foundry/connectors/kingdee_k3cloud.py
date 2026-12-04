@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 import requests
@@ -104,6 +107,8 @@ class KingdeeK3CloudCollector:
         page_size: int = 1000,
     ) -> list[dict[str, Any]]:
         """Execute paginated `ExecuteBillQuery` requests and normalize rows to dicts."""
+        if page_size < 1:
+            raise ValueError("page_size must be positive")
         if not self._authenticated:
             self.authenticate()
 
@@ -132,8 +137,10 @@ class KingdeeK3CloudCollector:
             if isinstance(rows[0], dict) and "Result" in rows[0]:
                 raise RuntimeError(f"Kingdee ExecuteBillQuery error on {form_id}: {rows}")
 
-            for row in rows:
-                all_records.append(dict(zip(field_keys, row, strict=False)))
+            for offset, row in enumerate(rows, start=start_row + 1):
+                if not isinstance(row, list) or len(row) != len(field_keys):
+                    raise ValueError(f"{form_id} 第 {offset} 行：返回列数与 FieldKeys 不一致")
+                all_records.append(dict(zip(field_keys, row, strict=True)))
 
             if len(rows) < page_size:
                 break
@@ -153,6 +160,7 @@ class KingdeeK3CloudCollector:
                 "FStockInQuaAuxQty",
                 "FPlanFinishDate",
                 "FStatus",
+                "FEntryId",
             ],
             filter_string="FDocumentStatus = 'C' AND FStatus IN ('3','4')",
         )
@@ -178,7 +186,12 @@ class KingdeeK3CloudCollector:
             filter_string="FBaseQty > 0",
         )
 
-    def load_snapshot(self, extra_routings: list[RoutingStep] | None = None) -> FactorySnapshot:
+    def load_snapshot(
+        self,
+        extra_routings: list[RoutingStep] | None = None,
+        *,
+        planning_origin: datetime | None = None,
+    ) -> FactorySnapshot:
         """
         Collect Kingdee MO/BOM/Inventory data and normalize into a `FactorySnapshot`.
 
@@ -189,35 +202,95 @@ class KingdeeK3CloudCollector:
         bom_rows = self.fetch_bom_rows()
         inv_rows = self.fetch_inventory_rows()
 
+        china_zone = timezone(timedelta(hours=8))
+        origin = planning_origin if planning_origin is not None else datetime.now(china_zone)
+        if origin.tzinfo is None:
+            raise ValueError("planning_origin 必须包含时区")
+        origin = origin.astimezone(china_zone).replace(minute=0, second=0, microsecond=0)
         orders: list[ProductionOrder] = []
-        for idx, row in enumerate(mo_rows):
-            remain = max(1, int(float(row.get("FQty", 0)) - float(row.get("FStockInQuaAuxQty", 0))))
+        seen: set[str] = set()
+        for index, row in enumerate(mo_rows, 1):
+            label = f"PRD_MO 第 {index} 行 {row.get('FBillNo', '')}"
+            required_ids = ("FBillNo", "FEntryId", "FMaterialId.FNumber")
+            for field in required_ids:
+                if row.get(field) is None or not str(row[field]).strip():
+                    raise ValueError(f"{label}：缺少 {field}")
+            try:
+                planned = Decimal(str(row.get("FQty")))
+                finished = Decimal(str(row.get("FStockInQuaAuxQty")))
+                if (
+                    not planned.is_finite()
+                    or not finished.is_finite()
+                    or min(planned, finished) < 0
+                ):
+                    raise ValueError("数量必须为有限非负值")
+                remaining = planned - finished
+            except (InvalidOperation, ValueError) as exc:
+                raise ValueError(f"{label}：FQty / FStockInQuaAuxQty 数量无效") from exc
+            if remaining <= 0:
+                continue
+            if remaining != remaining.to_integral_value():
+                raise ValueError(f"{label}：请换算到整数排产单位后再导入")
+            try:
+                due = datetime.fromisoformat(str(row.get("FPlanFinishDate")))
+            except ValueError as exc:
+                raise ValueError(f"{label}：FPlanFinishDate 缺失或无效") from exc
+            if due.tzinfo is None:
+                due = due.replace(tzinfo=china_zone)
+            key = f"{row['FBillNo']}#{row['FEntryId']}"
+            if key in seen:
+                raise ValueError(f"{label}：重复工单行 {key}")
+            seen.add(key)
             orders.append(
                 ProductionOrder(
-                    order_id=str(row["FBillNo"]),
+                    order_id=key,
                     product_code=str(row["FMaterialId.FNumber"]),
                     product_name=str(row.get("FMaterialId.FName", "")),
-                    qty=remain,
-                    due_hour=24 + idx * 8,
+                    qty=int(remaining),
+                    due_hour=int((due - origin).total_seconds() // 3600),
                     status="started" if str(row.get("FStatus")) == "4" else "released",
                 )
             )
 
-        bom = [
-            BomItem(
-                product_code=str(r["FMaterialId.FNumber"]),
-                material_code=str(r["FTreeEntity_FChildItemId.FNumber"]),
-                qty_per_unit=max(
-                    0.0001, float(r.get("FNumerator", 1)) / max(1.0, float(r.get("FDominator", 1)))
-                ),
-            )
-            for r in bom_rows
-        ]
+        bom = []
+        for index, row in enumerate(bom_rows, 1):
+            product = row.get("FMaterialId.FNumber")
+            material = row.get("FTreeEntity_FChildItemId.FNumber")
+            try:
+                numerator = Decimal(str(row.get("FNumerator")))
+                denominator = Decimal(str(row.get("FDominator")))
+                if not product or not material:
+                    raise ValueError("缺少母件或子件物料编码")
+                if (
+                    not numerator.is_finite()
+                    or not denominator.is_finite()
+                    or min(numerator, denominator) <= 0
+                ):
+                    raise ValueError("BOM 单耗分子、分母必须为正数")
+                bom.append(
+                    BomItem(
+                        product_code=str(product),
+                        material_code=str(material),
+                        qty_per_unit=float(numerator / denominator),
+                    )
+                )
+            except (InvalidOperation, ValueError, OverflowError) as exc:
+                raise ValueError(
+                    f"ENG_BOM 第 {index} 行：请核对物料编码、FNumerator 和 FDominator"
+                ) from exc
 
         stock_totals: dict[str, float] = {}
-        for r in inv_rows:
-            mat = str(r["FMaterialId.FNumber"])
-            stock_totals[mat] = stock_totals.get(mat, 0.0) + float(r.get("FAvailableQty", 0))
+        for index, row in enumerate(inv_rows, 1):
+            mat = row.get("FMaterialId.FNumber")
+            try:
+                qty = Decimal(str(row.get("FAvailableQty")))
+                if not mat or not qty.is_finite() or qty < 0:
+                    raise ValueError("缺少物料或可用库存无效")
+                stock_totals[str(mat)] = stock_totals.get(str(mat), 0.0) + float(qty)
+            except (InvalidOperation, ValueError, OverflowError) as exc:
+                raise ValueError(
+                    f"STK_Inventory 第 {index} 行：请核对物料编码和 FAvailableQty"
+                ) from exc
 
         inventory = [
             InventoryItem(material_code=mat, on_hand=qty) for mat, qty in stock_totals.items()
@@ -225,8 +298,8 @@ class KingdeeK3CloudCollector:
         routings = extra_routings or []
         machines = sorted({step.machine_id for step in routings})
 
-        return FactorySnapshot(
-            snapshot_id="KINGDEE_LIVE_SNAPSHOT",
+        snapshot = FactorySnapshot(
+            snapshot_id="pending",
             source_system="kingdee_k3cloud",
             machines=machines,
             orders=orders,
@@ -234,3 +307,8 @@ class KingdeeK3CloudCollector:
             inventory=inventory,
             routings=routings,
         )
+        payload = snapshot.model_dump(mode="json", exclude={"snapshot_id"})
+        payload["planning_origin"] = origin.isoformat()
+        digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
+        identifier = f"K3-{origin:%Y%m%dT%H%M%z}-{digest[:16]}"
+        return snapshot.model_copy(update={"snapshot_id": identifier})

@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="approval-sequence" width="702" style="background-color:#f8faf9" viewBox="-50 -10 702 555" role="graphics-document document" aria-roledescription="sequence" height="555">
-<title>人工审批与模拟回执时序</title>
+<svg xmlns="http://www.w3.org/2000/svg" id="approval-sequence" width="733" style="background-color:#f8faf9" viewBox="-50 -10 733 555" role="graphics-document document" aria-roledescription="sequence" height="555">
+<title>模拟草案签收</title>
 <g>
-<line id="actor2" x1="527" y1="65" x2="527" y2="2000" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="T"/>
+<line id="actor2" x1="558" y1="65" x2="558" y2="2000" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="T"/>
 <g id="root-2">
-<rect x="452" y="0" fill="#eaeaea" stroke="#666" width="150" height="65" name="T" rx="3" ry="3" class="actor actor-top"/>
-<text x="527" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif;">
-<tspan x="527" dy="0">模拟写回工具</tspan>
+<rect x="483" y="0" fill="#eaeaea" stroke="#666" width="150" height="65" name="T" rx="3" ry="3" class="actor actor-top"/>
+<text x="558" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif;">
+<tspan x="558" dy="0">模拟签收工具</tspan>
 </text>
 </g>
 </g>
 <g>
-<line id="actor1" x1="293" y1="65" x2="293" y2="2000" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="A"/>
+<line id="actor1" x1="325" y1="65" x2="325" y2="2000" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="A"/>
 <g id="root-1">
-<rect x="218" y="0" fill="#eaeaea" stroke="#666" width="150" height="65" name="A" rx="3" ry="3" class="actor actor-top"/>
-<text x="293" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif;">
-<tspan x="293" dy="0">Agent 与 SDK</tspan>
+<rect x="250" y="0" fill="#eaeaea" stroke="#666" width="150" height="65" name="A" rx="3" ry="3" class="actor actor-top"/>
+<text x="325" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400; font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif;">
+<tspan x="325" dy="0">Agent 与 SDK</tspan>
 </text>
 </g>
 </g>
@@ -65,32 +65,32 @@
 </marker>
 </defs>
 <g>
-<line x1="64" y1="163" x2="538" y2="163" class="loopLine"/>
-<line x1="538" y1="163" x2="538" y2="535" class="loopLine"/>
-<line x1="64" y1="535" x2="538" y2="535" class="loopLine"/>
+<line x1="64" y1="163" x2="569" y2="163" class="loopLine"/>
+<line x1="569" y1="163" x2="569" y2="535" class="loopLine"/>
+<line x1="64" y1="535" x2="569" y2="535" class="loopLine"/>
 <line x1="64" y1="163" x2="64" y2="535" class="loopLine"/>
-<line x1="64" y1="398" x2="538" y2="398" class="loopLine" style="stroke-dasharray: 3, 3;"/>
+<line x1="64" y1="398" x2="569" y2="398" class="loopLine" style="stroke-dasharray: 3, 3;"/>
 <polygon points="64,163 114,163 114,176 105.6,183 64,183" class="labelBox"/>
 <text x="89" y="176" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="labelText" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">alt</text>
-<text x="326" y="181" text-anchor="middle" class="loopText" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">
-<tspan x="326">[批准本次调用]</tspan>
+<text x="341.5" y="181" text-anchor="middle" class="loopText" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">
+<tspan x="341.5">[批准]</tspan>
 </text>
-<text x="301" y="416" text-anchor="middle" class="loopText" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">[拒绝本次调用]</text>
+<text x="316.5" y="416" text-anchor="middle" class="loopText" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">[拒绝]</text>
 </g>
-<text x="183" y="80" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">请求更新订单</text>
-<line x1="76" y1="109" x2="289" y2="109" class="messageLine0" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="fill: none;"/>
-<text x="186" y="124" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">暂停，展示工具与参数</text>
-<line x1="292" y1="153" x2="79" y2="153" class="messageLine1" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"/>
-<text x="183" y="214" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">approve 后恢复</text>
-<line x1="76" y1="251" x2="289" y2="251" class="messageLine0" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="fill: none;"/>
-<text x="409" y="266" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">提交订单、版本和幂等键</text>
-<line x1="294" y1="295" x2="523" y2="295" class="messageLine0" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="fill: none;"/>
-<text x="412" y="310" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">首次成功或重复键回执</text>
-<line x1="526" y1="339" x2="297" y2="339" class="messageLine1" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"/>
-<text x="186" y="354" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">汇报模拟结果</text>
-<line x1="292" y1="383" x2="79" y2="383" class="messageLine1" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"/>
-<text x="183" y="444" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">reject 后恢复</text>
-<line x1="76" y1="481" x2="289" y2="481" class="messageLine0" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="fill: none;"/>
-<text x="186" y="496" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">告知本次请求被拒绝</text>
-<line x1="292" y1="525" x2="79" y2="525" class="messageLine1" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"/>
+<text x="199" y="80" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">请求签收某个草案版本</text>
+<line x1="76" y1="109" x2="321" y2="109" class="messageLine0" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="fill: none;"/>
+<text x="202" y="124" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">暂停，展示版本和工具参数</text>
+<line x1="324" y1="153" x2="79" y2="153" class="messageLine1" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"/>
+<text x="199" y="214" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">approve 后恢复</text>
+<line x1="76" y1="251" x2="321" y2="251" class="messageLine0" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="fill: none;"/>
+<text x="440" y="266" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">核对草案版本</text>
+<line x1="326" y1="295" x2="554" y2="295" class="messageLine0" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="fill: none;"/>
+<text x="443" y="310" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">首次签收或同轮去重回执</text>
+<line x1="557" y1="339" x2="329" y2="339" class="messageLine1" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"/>
+<text x="202" y="354" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">汇报模拟结果</text>
+<line x1="324" y1="383" x2="79" y2="383" class="messageLine1" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"/>
+<text x="199" y="444" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">reject 后恢复</text>
+<line x1="76" y1="481" x2="321" y2="481" class="messageLine0" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="fill: none;"/>
+<text x="202" y="496" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Arial, &quot;Microsoft YaHei&quot;, sans-serif; font-size: 16px; font-weight: 400;">结束本次签收请求</text>
+<line x1="324" y1="525" x2="79" y2="525" class="messageLine1" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"/>
 </svg>

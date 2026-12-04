@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="rush-order-flow" width="1057" class="flowchart" style="background-color:#f8faf9" viewBox="0 0 1056.3203125 138" role="graphics-document document" aria-roledescription="flowchart-v2" height="138">
-<title>急单从物料齐套到检修结束后完工</title>
-<style>#rush-order-flow{font-family:Arial,Microsoft YaHei,sans-serif;font-size:16px;fill:#193548;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#rush-order-flow .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#rush-order-flow .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#rush-order-flow .error-icon{fill:hsl(354.5454545455, 26.8292682927%, 96.9607843137%);}#rush-order-flow .error-text{fill:rgb(5.6707317074, 9.8292682928, 9.4512195123);stroke:rgb(5.6707317074, 9.8292682928, 9.4512195123);}#rush-order-flow .edge-thickness-normal{stroke-width:1px;}#rush-order-flow .edge-thickness-thick{stroke-width:3.5px;}#rush-order-flow .edge-pattern-solid{stroke-dasharray:0;}#rush-order-flow .edge-thickness-invisible{stroke-width:0;fill:none;}#rush-order-flow .edge-pattern-dashed{stroke-dasharray:3;}#rush-order-flow .edge-pattern-dotted{stroke-dasharray:2;}#rush-order-flow .marker{fill:#597481;stroke:#597481;}#rush-order-flow .marker.cross{stroke:#597481;}#rush-order-flow svg{font-family:Arial,Microsoft YaHei,sans-serif;font-size:16px;}#rush-order-flow p{margin:0;}#rush-order-flow .label{font-family:Arial,Microsoft YaHei,sans-serif;color:#193548;}#rush-order-flow .cluster-label text{fill:rgb(5.6707317074, 9.8292682928, 9.4512195123);}#rush-order-flow .cluster-label span{color:rgb(5.6707317074, 9.8292682928, 9.4512195123);}#rush-order-flow .cluster-label span p{background-color:transparent;}#rush-order-flow .label text,#rush-order-flow span{fill:#193548;color:#193548;}#rush-order-flow .node rect,#rush-order-flow .node circle,#rush-order-flow .node ellipse,#rush-order-flow .node polygon,#rush-order-flow .node path{fill:#e5f0ef;stroke:#547988;stroke-width:1px;}#rush-order-flow .rough-node .label text,#rush-order-flow .node .label text,#rush-order-flow .image-shape .label,#rush-order-flow .icon-shape .label{text-anchor:middle;}#rush-order-flow .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#rush-order-flow .rough-node .label,#rush-order-flow .node .label,#rush-order-flow .image-shape .label,#rush-order-flow .icon-shape .label{text-align:center;}#rush-order-flow .node.clickable{cursor:pointer;}#rush-order-flow .root .anchor path{fill:#597481!important;stroke-width:0;stroke:#597481;}#rush-order-flow .arrowheadPath{fill:#0b0b0b;}#rush-order-flow .edgePath .path{stroke:#597481;stroke-width:2.0px;}#rush-order-flow .flowchart-link{stroke:#597481;fill:none;}#rush-order-flow .edgeLabel{background-color:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);text-align:center;}#rush-order-flow .edgeLabel p{background-color:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);}#rush-order-flow .edgeLabel rect{opacity:0.5;background-color:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);fill:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);}#rush-order-flow .labelBkg{background-color:rgba(240, 239, 228.9999999999, 0.5);}#rush-order-flow .cluster rect{fill:hsl(354.5454545455, 26.8292682927%, 96.9607843137%);stroke:hsl(354.5454545455, 0%, 86.9607843137%);stroke-width:1px;}#rush-order-flow .cluster text{fill:rgb(5.6707317074, 9.8292682928, 9.4512195123);}#rush-order-flow .cluster span{color:rgb(5.6707317074, 9.8292682928, 9.4512195123);}#rush-order-flow div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:Arial,Microsoft YaHei,sans-serif;font-size:12px;background:hsl(354.5454545455, 26.8292682927%, 96.9607843137%);border:1px solid hsl(354.5454545455, 0%, 86.9607843137%);border-radius:2px;pointer-events:none;z-index:100;}#rush-order-flow .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#193548;}#rush-order-flow rect.text{fill:none;stroke-width:0;}#rush-order-flow .icon-shape,#rush-order-flow .image-shape{background-color:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);text-align:center;}#rush-order-flow .icon-shape p,#rush-order-flow .image-shape p{background-color:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);padding:2px;}#rush-order-flow .icon-shape rect,#rush-order-flow .image-shape rect{opacity:0.5;background-color:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);fill:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);}#rush-order-flow .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#rush-order-flow .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#rush-order-flow :root{--mermaid-font-family:Arial,Microsoft YaHei,sans-serif;}#rush-order-flow .input rect{fill:#e8f1f4!important;stroke:#547988!important;color:#183847!important;}#rush-order-flow .input polygon{fill:#e8f1f4!important;stroke:#547988!important;color:#183847!important;}#rush-order-flow .input ellipse{fill:#e8f1f4!important;stroke:#547988!important;color:#183847!important;}#rush-order-flow .input circle{fill:#e8f1f4!important;stroke:#547988!important;color:#183847!important;}#rush-order-flow .input path{fill:#e8f1f4!important;stroke:#547988!important;color:#183847!important;}#rush-order-flow .input tspan{fill:#183847!important;}#rush-order-flow .work rect{fill:#d7efea!important;stroke:#368378!important;color:#153e39!important;}#rush-order-flow .work polygon{fill:#d7efea!important;stroke:#368378!important;color:#153e39!important;}#rush-order-flow .work ellipse{fill:#d7efea!important;stroke:#368378!important;color:#153e39!important;}#rush-order-flow .work circle{fill:#d7efea!important;stroke:#368378!important;color:#153e39!important;}#rush-order-flow .work path{fill:#d7efea!important;stroke:#368378!important;color:#153e39!important;}#rush-order-flow .work tspan{fill:#153e39!important;}#rush-order-flow .result rect{fill:#fbeddc!important;stroke:#ac7741!important;color:#573817!important;}#rush-order-flow .result polygon{fill:#fbeddc!important;stroke:#ac7741!important;color:#573817!important;}#rush-order-flow .result ellipse{fill:#fbeddc!important;stroke:#ac7741!important;color:#573817!important;}#rush-order-flow .result circle{fill:#fbeddc!important;stroke:#ac7741!important;color:#573817!important;}#rush-order-flow .result path{fill:#fbeddc!important;stroke:#ac7741!important;color:#573817!important;}#rush-order-flow .result tspan{fill:#573817!important;}</style>
+<svg xmlns="http://www.w3.org/2000/svg" id="rush-order-flow" width="705" class="flowchart" style="background-color:#f8faf9" viewBox="0 0 704.671875 483.20001220703125" role="graphics-document document" aria-roledescription="flowchart-v2" height="484">
+<title>急单齐套、检修与交付</title>
+<style>#rush-order-flow{font-family:Arial,Microsoft YaHei,sans-serif;font-size:16px;fill:#193548;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#rush-order-flow .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#rush-order-flow .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#rush-order-flow .error-icon{fill:hsl(354.5454545455, 26.8292682927%, 96.9607843137%);}#rush-order-flow .error-text{fill:rgb(5.6707317074, 9.8292682928, 9.4512195123);stroke:rgb(5.6707317074, 9.8292682928, 9.4512195123);}#rush-order-flow .edge-thickness-normal{stroke-width:1px;}#rush-order-flow .edge-thickness-thick{stroke-width:3.5px;}#rush-order-flow .edge-pattern-solid{stroke-dasharray:0;}#rush-order-flow .edge-thickness-invisible{stroke-width:0;fill:none;}#rush-order-flow .edge-pattern-dashed{stroke-dasharray:3;}#rush-order-flow .edge-pattern-dotted{stroke-dasharray:2;}#rush-order-flow .marker{fill:#597481;stroke:#597481;}#rush-order-flow .marker.cross{stroke:#597481;}#rush-order-flow svg{font-family:Arial,Microsoft YaHei,sans-serif;font-size:16px;}#rush-order-flow p{margin:0;}#rush-order-flow .label{font-family:Arial,Microsoft YaHei,sans-serif;color:#193548;}#rush-order-flow .cluster-label text{fill:rgb(5.6707317074, 9.8292682928, 9.4512195123);}#rush-order-flow .cluster-label span{color:rgb(5.6707317074, 9.8292682928, 9.4512195123);}#rush-order-flow .cluster-label span p{background-color:transparent;}#rush-order-flow .label text,#rush-order-flow span{fill:#193548;color:#193548;}#rush-order-flow .node rect,#rush-order-flow .node circle,#rush-order-flow .node ellipse,#rush-order-flow .node polygon,#rush-order-flow .node path{fill:#e5f0ef;stroke:#547988;stroke-width:1px;}#rush-order-flow .rough-node .label text,#rush-order-flow .node .label text,#rush-order-flow .image-shape .label,#rush-order-flow .icon-shape .label{text-anchor:middle;}#rush-order-flow .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#rush-order-flow .rough-node .label,#rush-order-flow .node .label,#rush-order-flow .image-shape .label,#rush-order-flow .icon-shape .label{text-align:center;}#rush-order-flow .node.clickable{cursor:pointer;}#rush-order-flow .root .anchor path{fill:#597481!important;stroke-width:0;stroke:#597481;}#rush-order-flow .arrowheadPath{fill:#0b0b0b;}#rush-order-flow .edgePath .path{stroke:#597481;stroke-width:2.0px;}#rush-order-flow .flowchart-link{stroke:#597481;fill:none;}#rush-order-flow .edgeLabel{background-color:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);text-align:center;}#rush-order-flow .edgeLabel p{background-color:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);}#rush-order-flow .edgeLabel rect{opacity:0.5;background-color:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);fill:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);}#rush-order-flow .labelBkg{background-color:rgba(240, 239, 228.9999999999, 0.5);}#rush-order-flow .cluster rect{fill:hsl(354.5454545455, 26.8292682927%, 96.9607843137%);stroke:hsl(354.5454545455, 0%, 86.9607843137%);stroke-width:1px;}#rush-order-flow .cluster text{fill:rgb(5.6707317074, 9.8292682928, 9.4512195123);}#rush-order-flow .cluster span{color:rgb(5.6707317074, 9.8292682928, 9.4512195123);}#rush-order-flow div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:Arial,Microsoft YaHei,sans-serif;font-size:12px;background:hsl(354.5454545455, 26.8292682927%, 96.9607843137%);border:1px solid hsl(354.5454545455, 0%, 86.9607843137%);border-radius:2px;pointer-events:none;z-index:100;}#rush-order-flow .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#193548;}#rush-order-flow rect.text{fill:none;stroke-width:0;}#rush-order-flow .icon-shape,#rush-order-flow .image-shape{background-color:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);text-align:center;}#rush-order-flow .icon-shape p,#rush-order-flow .image-shape p{background-color:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);padding:2px;}#rush-order-flow .icon-shape rect,#rush-order-flow .image-shape rect{opacity:0.5;background-color:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);fill:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);}#rush-order-flow .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#rush-order-flow .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#rush-order-flow :root{--mermaid-font-family:Arial,Microsoft YaHei,sans-serif;}</style>
 <g>
 <marker id="rush-order-flow_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
 <path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/>
@@ -23,11 +23,13 @@
 <g class="root">
 <g class="clusters"/>
 <g class="edgePaths">
-<path d="M215.789,31.5L233.789,31.5L273.128,44.265" id="L_mat_gate_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_mat_gate_0" data-points="W3sieCI6MjE1Ljc4OTA2MjUsInkiOjMxLjV9LHsieCI6MjMzLjc4OTA2MjUsInkiOjMxLjV9LHsieCI6Mjc2LjkzMjM5NTgzMzMzMzMsInkiOjQ1LjV9XQ==" marker-end="url(#rush-order-flow_flowchart-v2-pointEnd)"/>
-<path d="M215.789,106.5L233.789,106.5L273.128,93.735" id="L_cnc_gate_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_cnc_gate_0" data-points="W3sieCI6MjE1Ljc4OTA2MjUsInkiOjEwNi41fSx7IngiOjIzMy43ODkwNjI1LCJ5IjoxMDYuNX0seyJ4IjoyNzYuOTMyMzk1ODMzMzMzMywieSI6OTIuNX1d" marker-end="url(#rush-order-flow_flowchart-v2-pointEnd)"/>
-<path d="M446.914,69L464.914,69L478.914,69" id="L_gate_cut_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_gate_cut_0" data-points="W3sieCI6NDQ2LjkxNDA2MjUsInkiOjY5fSx7IngiOjQ2NC45MTQwNjI1LCJ5Ijo2OX0seyJ4Ijo0ODIuOTE0MDYyNSwieSI6Njl9XQ==" marker-end="url(#rush-order-flow_flowchart-v2-pointEnd)"/>
-<path d="M664.828,69L682.828,69L696.828,69" id="L_cut_assembly_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_cut_assembly_0" data-points="W3sieCI6NjY0LjgyODEyNSwieSI6Njl9LHsieCI6NjgyLjgyODEyNSwieSI6Njl9LHsieCI6NzAwLjgyODEyNSwieSI6Njl9XQ==" marker-end="url(#rush-order-flow_flowchart-v2-pointEnd)"/>
-<path d="M844.617,69L862.617,69L876.617,69" id="L_assembly_late_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_assembly_late_0" data-points="W3sieCI6ODQ0LjYxNzE4NzUsInkiOjY5fSx7IngiOjg2Mi42MTcxODc1LCJ5Ijo2OX0seyJ4Ijo4ODAuNjE3MTg3NSwieSI6Njl9XQ==" marker-end="url(#rush-order-flow_flowchart-v2-pointEnd)"/>
+<path d="M118.5,72.6L118.5,87.6L118.5,98.6" id="L_order_supply_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_order_supply_0" data-points="W3sieCI6MTE4LjUsInkiOjcyLjU5OTk5ODQ3NDEyMTF9LHsieCI6MTE4LjUsInkiOjg3LjU5OTk5ODQ3NDEyMTF9LHsieCI6MTE4LjUsInkiOjEwMi41OTk5OTg0NzQxMjExfV0=" marker-end="url(#rush-order-flow_flowchart-v2-pointEnd)"/>
+<path d="M118.5,149.6L118.5,164.6L118.5,175.6" id="L_supply_twist_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_supply_twist_0" data-points="W3sieCI6MTE4LjUsInkiOjE0OS41OTk5OTg0NzQxMjExfSx7IngiOjExOC41LCJ5IjoxNjQuNTk5OTk4NDc0MTIxMX0seyJ4IjoxMTguNSwieSI6MTc5LjU5OTk5ODQ3NDEyMTF9XQ==" marker-end="url(#rush-order-flow_flowchart-v2-pointEnd)"/>
+<path d="M118.5,226.6L118.5,241.6L252.018,266.749" id="L_twist_sheath_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_twist_sheath_0" data-points="W3sieCI6MTE4LjUsInkiOjIyNi41OTk5OTg0NzQxMjExfSx7IngiOjExOC41LCJ5IjoyNDEuNTk5OTk4NDc0MTIxMX0seyJ4IjoyNTUuOTQ5MjE4NzUsInkiOjI2Ny40ODkyOTI5MzczMDEwNn1d" marker-end="url(#rush-order-flow_flowchart-v2-pointEnd)"/>
+<path d="M369.621,226.6L369.621,241.6L369.621,252.6" id="L_stop_sheath_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_stop_sheath_0" data-points="W3sieCI6MzY5LjYyMTA5Mzc1LCJ5IjoyMjYuNTk5OTk4NDc0MTIxMX0seyJ4IjozNjkuNjIxMDkzNzUsInkiOjI0MS41OTk5OTg0NzQxMjExfSx7IngiOjM2OS42MjEwOTM3NSwieSI6MjU2LjU5OTk5ODQ3NDEyMTF9XQ==" marker-end="url(#rush-order-flow_flowchart-v2-pointEnd)"/>
+<path d="M603.457,226.6L603.457,241.6L487.214,265.114" id="L_shift_sheath_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_shift_sheath_0" data-points="W3sieCI6NjAzLjQ1NzAzMTI1LCJ5IjoyMjYuNTk5OTk4NDc0MTIxMX0seyJ4Ijo2MDMuNDU3MDMxMjUsInkiOjI0MS41OTk5OTg0NzQxMjExfSx7IngiOjQ4My4yOTI5Njg3NSwieSI6MjY1LjkwNjYxMzI5NzA1NDh9XQ==" marker-end="url(#rush-order-flow_flowchart-v2-pointEnd)"/>
+<path d="M369.621,321.2L369.621,336.2L369.621,347.2" id="L_sheath_qc_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_sheath_qc_0" data-points="W3sieCI6MzY5LjYyMTA5Mzc1LCJ5IjozMjEuMTk5OTk2OTQ4MjQyMn0seyJ4IjozNjkuNjIxMDkzNzUsInkiOjMzNi4xOTk5OTY5NDgyNDIyfSx7IngiOjM2OS42MjEwOTM3NSwieSI6MzUxLjE5OTk5Njk0ODI0MjJ9XQ==" marker-end="url(#rush-order-flow_flowchart-v2-pointEnd)"/>
+<path d="M369.621,398.2L369.621,413.2L369.621,424.2" id="L_qc_due_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_qc_due_0" data-points="W3sieCI6MzY5LjYyMTA5Mzc1LCJ5IjozOTguMTk5OTk2OTQ4MjQyMn0seyJ4IjozNjkuNjIxMDkzNzUsInkiOjQxMy4xOTk5OTY5NDgyNDIyfSx7IngiOjM2OS42MjEwOTM3NSwieSI6NDI4LjE5OTk5Njk0ODI0MjJ9XQ==" marker-end="url(#rush-order-flow_flowchart-v2-pointEnd)"/>
 </g>
 <g class="edgeLabels">
 <g>
@@ -45,36 +47,56 @@
 <g>
 <rect class="background" style="stroke: none"/>
 </g>
+<g>
+<rect class="background" style="stroke: none"/>
+</g>
+<g>
+<rect class="background" style="stroke: none"/>
+</g>
 <g class="edgeLabel">
-<g class="label" data-id="L_mat_gate_0" transform="translate(0, 0)">
+<g class="label" data-id="L_order_supply_0" transform="translate(0, 0)">
 <text y="-10.1">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"/>
 </text>
 </g>
 </g>
 <g class="edgeLabel">
-<g class="label" data-id="L_cnc_gate_0" transform="translate(0, 0)">
+<g class="label" data-id="L_supply_twist_0" transform="translate(0, 0)">
 <text y="-10.1">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"/>
 </text>
 </g>
 </g>
 <g class="edgeLabel">
-<g class="label" data-id="L_gate_cut_0" transform="translate(0, 0)">
+<g class="label" data-id="L_twist_sheath_0" transform="translate(0, 0)">
 <text y="-10.1">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"/>
 </text>
 </g>
 </g>
 <g class="edgeLabel">
-<g class="label" data-id="L_cut_assembly_0" transform="translate(0, 0)">
+<g class="label" data-id="L_stop_sheath_0" transform="translate(0, 0)">
 <text y="-10.1">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"/>
 </text>
 </g>
 </g>
 <g class="edgeLabel">
-<g class="label" data-id="L_assembly_late_0" transform="translate(0, 0)">
+<g class="label" data-id="L_shift_sheath_0" transform="translate(0, 0)">
+<text y="-10.1">
+<tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"/>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" data-id="L_sheath_qc_0" transform="translate(0, 0)">
+<text y="-10.1">
+<tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"/>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" data-id="L_qc_due_0" transform="translate(0, 0)">
 <text y="-10.1">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"/>
 </text>
@@ -82,97 +104,125 @@
 </g>
 </g>
 <g class="nodes">
-<g class="node default input" id="flowchart-mat-0" transform="translate(111.89453125, 31.5)">
-<rect class="basic label-container" style="fill:#e8f1f4 !important;stroke:#547988 !important" x="-103.89453125" y="-23.5" width="207.7890625" height="47"/>
-<g class="label" style="color:#183847 !important" transform="translate(0, -8.5)">
+<g class="node default" id="flowchart-order-0" transform="translate(118.5, 40.29999923706055)">
+<rect class="basic label-container" style="" x="-96.74609375" y="-32.29999923706055" width="193.4921875" height="64.5999984741211"/>
+<g class="label" style="" transform="translate(0, -17.299999237060547)">
 <rect/>
 <g>
 <rect class="background" style="stroke: none"/>
-<text y="-10.1" style="fill:#183847 !important">
+<text y="-10.1" style="">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">第</tspan>
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 4</tspan>
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 小时：芯片齐套</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">CBL-02：一盘</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 200</tspan>
+</tspan>
+<tspan class="text-outer-tspan" x="0" y="1em" dy="1.1em">
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">米，11:30</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 到期</tspan>
 </tspan>
 </text>
 </g>
 </g>
 </g>
-<g class="node default work" id="flowchart-gate-1" transform="translate(349.3515625, 69)">
-<rect class="basic label-container" style="fill:#d7efea !important;stroke:#368378 !important" x="-97.5625" y="-23.5" width="195.125" height="47"/>
-<g class="label" style="color:#153e39 !important" transform="translate(0, -8.5)">
+<g class="node default" id="flowchart-supply-1" transform="translate(118.5, 126.0999984741211)">
+<rect class="basic label-container" style="" x="-84.74609375" y="-23.5" width="169.4921875" height="47"/>
+<g class="label" style="" transform="translate(0, -8.5)">
 <rect/>
 <g>
 <rect class="background" style="stroke: none"/>
-<text y="-10.1" style="fill:#153e39 !important">
+<text y="-10.1" style="">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">CNC</tspan>
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 可以开始加工</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">08:45</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 线芯到齐</tspan>
 </tspan>
 </text>
 </g>
 </g>
 </g>
-<g class="node default input" id="flowchart-cnc-2" transform="translate(111.89453125, 106.5)">
-<rect class="basic label-container" style="fill:#e8f1f4 !important;stroke:#547988 !important" x="-103.89453125" y="-23.5" width="207.7890625" height="47"/>
-<g class="label" style="color:#183847 !important" transform="translate(0, -8.5)">
+<g class="node default" id="flowchart-twist-3" transform="translate(118.5, 203.0999984741211)">
+<rect class="basic label-container" style="" x="-110.5" y="-23.5" width="221" height="47"/>
+<g class="label" style="" transform="translate(0, -8.5)">
 <rect/>
 <g>
 <rect class="background" style="stroke: none"/>
-<text y="-10.1" style="fill:#183847 !important">
+<text y="-10.1" style="">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">第</tspan>
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 8</tspan>
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 小时：检修结束</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">成缆：准备与连续加工</tspan>
 </tspan>
 </text>
 </g>
 </g>
 </g>
-<g class="node default work" id="flowchart-cut-5" transform="translate(573.87109375, 69)">
-<rect class="basic label-container" style="fill:#d7efea !important;stroke:#368378 !important" x="-90.95703125" y="-23.5" width="181.9140625" height="47"/>
-<g class="label" style="color:#153e39 !important" transform="translate(0, -8.5)">
+<g class="node default" id="flowchart-sheath-5" transform="translate(369.62109375, 288.89999771118164)">
+<rect class="basic label-container" style="" x="-113.671875" y="-32.29999923706055" width="227.34375" height="64.5999984741211"/>
+<g class="label" style="" transform="translate(0, -17.299999237060547)">
 <rect/>
 <g>
 <rect class="background" style="stroke: none"/>
-<text y="-10.1" style="fill:#153e39 !important">
+<text y="-10.1" style="">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">CNC</tspan>
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 加工</tspan>
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 3</tspan>
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 小时</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">护套挤出：需要连续</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 62</tspan>
+</tspan>
+<tspan class="text-outer-tspan" x="0" y="1em" dy="1.1em">
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">分钟</tspan>
 </tspan>
 </text>
 </g>
 </g>
 </g>
-<g class="node default work" id="flowchart-assembly-7" transform="translate(772.72265625, 69)">
-<rect class="basic label-container" style="fill:#d7efea !important;stroke:#368378 !important" x="-71.89453125" y="-23.5" width="143.7890625" height="47"/>
-<g class="label" style="color:#153e39 !important" transform="translate(0, -8.5)">
+<g class="node default" id="flowchart-stop-6" transform="translate(369.62109375, 203.0999984741211)">
+<rect class="basic label-container" style="" x="-116.62109375" y="-23.5" width="233.2421875" height="47"/>
+<g class="label" style="" transform="translate(0, -8.5)">
 <rect/>
 <g>
 <rect class="background" style="stroke: none"/>
-<text y="-10.1" style="fill:#153e39 !important">
+<text y="-10.1" style="">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">装配</tspan>
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 3</tspan>
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 小时</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">09:30–11:00</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 护套线检修</tspan>
 </tspan>
 </text>
 </g>
 </g>
 </g>
-<g class="node default result" id="flowchart-late-9" transform="translate(964.46875, 69)">
-<rect class="basic label-container" style="fill:#fbeddc !important;stroke:#ac7741 !important" x="-83.8515625" y="-23.5" width="167.703125" height="47"/>
-<g class="label" style="color:#573817 !important" transform="translate(0, -8.5)">
+<g class="node default" id="flowchart-shift-8" transform="translate(603.45703125, 203.0999984741211)">
+<rect class="basic label-container" style="" x="-93.21484375" y="-23.5" width="186.4296875" height="47"/>
+<g class="label" style="" transform="translate(0, -8.5)">
 <rect/>
 <g>
 <rect class="background" style="stroke: none"/>
-<text y="-10.1" style="fill:#573817 !important">
+<text y="-10.1" style="">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">第</tspan>
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 14</tspan>
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 小时完工</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">12:00–12:30</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 停班</tspan>
+</tspan>
+</text>
+</g>
+</g>
+</g>
+<g class="node default" id="flowchart-qc-11" transform="translate(369.62109375, 374.6999969482422)">
+<rect class="basic label-container" style="" x="-87" y="-23.5" width="174" height="47"/>
+<g class="label" style="" transform="translate(0, -8.5)">
+<rect/>
+<g>
+<rect class="background" style="stroke: none"/>
+<text y="-10.1" style="">
+<tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">成品检验与收盘</tspan>
+</tspan>
+</text>
+</g>
+</g>
+</g>
+<g class="node default" id="flowchart-due-13" transform="translate(369.62109375, 451.6999969482422)">
+<rect class="basic label-container" style="" x="-102" y="-23.5" width="204" height="47"/>
+<g class="label" style="" transform="translate(0, -8.5)">
+<rect/>
+<g>
+<rect class="background" style="stroke: none"/>
+<text y="-10.1" style="">
+<tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">比较完工与承诺时刻</tspan>
 </tspan>
 </text>
 </g>

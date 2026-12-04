@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 import pytest
@@ -63,10 +64,12 @@ def test_kingdee_pagination_stitches_multiple_pages_into_snapshot() -> None:
 
         if form_id == "PRD_MO":
             if start_row == 0:
+                if query["FieldKeys"] == "FBillNo,FQty":
+                    return _MockResponse([["MO-1", 500], ["MO-2", 200]])
                 return _MockResponse(
                     [
-                        ["MO-1", "P-101", "风扇", 500, 100, "2026-12-06", "3"],
-                        ["MO-2", "P-101", "风扇", 200, 0, "2026-12-07", "4"],
+                        ["MO-1", "P-101", "风扇", 500, 100, "2026-12-06", "3", 101],
+                        ["MO-2", "P-101", "风扇", 200, 0, "2026-12-07", "4", 201],
                     ]
                 )
             return _MockResponse([])
@@ -92,7 +95,11 @@ def test_kingdee_pagination_stitches_multiple_pages_into_snapshot() -> None:
             units_per_hour=100.0,
         )
     ]
-    snapshot = collector.load_snapshot(extra_routings=routings)
+    origin = datetime.fromisoformat("2026-12-06T08:00:00+08:00")
+    snapshot = collector.load_snapshot(extra_routings=routings, planning_origin=origin)
+    assert snapshot.orders[0].order_id == "MO-1#101"
+    assert snapshot.orders[0].due_hour == -8
+    assert snapshot.orders[1].due_hour == 16
     assert snapshot.source_system == "kingdee_k3cloud"
     assert len(snapshot.orders) == 2
     assert snapshot.orders[0].qty == 400
@@ -100,3 +107,42 @@ def test_kingdee_pagination_stitches_multiple_pages_into_snapshot() -> None:
     assert snapshot.bom[0].qty_per_unit == 2.0
     assert snapshot.inventory[0].on_hand == 1500.0
     assert snapshot.machines == ["M_CNC_1"]
+
+
+def test_kingdee_completed_and_missing_deadline(monkeypatch: pytest.MonkeyPatch) -> None:
+    collector = KingdeeK3CloudCollector(_sample_config())
+    row = {
+        "FBillNo": "MO-3",
+        "FEntryId": 7,
+        "FMaterialId.FNumber": "P-01",
+        "FQty": "5",
+        "FStockInQuaAuxQty": "5",
+        "FStatus": "4",
+    }
+    monkeypatch.setattr(collector, "fetch_mo_rows", lambda: [row])
+    monkeypatch.setattr(collector, "fetch_bom_rows", list)
+    monkeypatch.setattr(collector, "fetch_inventory_rows", list)
+    assert collector.load_snapshot().orders == []
+    row["FStockInQuaAuxQty"] = "3"
+    with pytest.raises(ValueError, match="PRD_MO 第 1 行 MO-3.*FPlanFinishDate"):
+        collector.load_snapshot()
+
+
+def test_kingdee_invalid_bom_requires_source_correction(monkeypatch: pytest.MonkeyPatch) -> None:
+    collector = KingdeeK3CloudCollector(_sample_config())
+    monkeypatch.setattr(collector, "fetch_mo_rows", list)
+    monkeypatch.setattr(collector, "fetch_inventory_rows", list)
+    monkeypatch.setattr(
+        collector,
+        "fetch_bom_rows",
+        lambda: [
+            {
+                "FMaterialId.FNumber": "P",
+                "FTreeEntity_FChildItemId.FNumber": "M",
+                "FNumerator": 5,
+                "FDominator": 0,
+            }
+        ],
+    )
+    with pytest.raises(ValueError, match="ENG_BOM 第 1 行"):
+        collector.load_snapshot()

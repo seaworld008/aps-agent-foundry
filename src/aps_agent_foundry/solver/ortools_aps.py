@@ -2,19 +2,33 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
+from collections import defaultdict
+from dataclasses import dataclass
+from decimal import Decimal
+from typing import cast
 
 from ortools.sat.python import cp_model
 
 from aps_agent_foundry.schemas import (
+    CableOrderResult,
+    CablePlan,
+    CableRouting,
+    CableScenario,
+    CableSnapshot,
+    CableTask,
     FactorySnapshot,
     KittingReport,
     OrderScheduleSummary,
     ScheduledTask,
     SchedulePlan,
+    ScheduleValidationResult,
     SchedulingConstraints,
+    SolverStatus,
 )
-from aps_agent_foundry.solver.validator import validate_schedule_plan
+from aps_agent_foundry.services.kitting import assess_cable_supply
+from aps_agent_foundry.solver.validator import validate_cable_plan, validate_schedule_plan
 
 _CP_STATUS_MAP: dict[int, str] = {
     cp_model.OPTIMAL: "OPTIMAL",
@@ -67,6 +81,13 @@ def solve_schedule(
         if schedulable_order_ids is not None
         else {r.order_id for r in kitting.results}
     )
+    kitting_by_order = {row.order_id: row for row in kitting.results}
+    blocked_ids = sorted(
+        oid
+        for oid in allowed_ids
+        if oid not in kitting_by_order or kitting_by_order[oid].supply_status == "BLOCKED"
+    )
+    allowed_ids.difference_update(blocked_ids)
     target_orders = [
         o
         for o in snapshot.orders
@@ -76,11 +97,12 @@ def solve_schedule(
     if not target_orders:
         plan = SchedulePlan(
             snapshot_id=snapshot.snapshot_id,
+            blocked_order_ids=blocked_ids,
             plan_version=plan_version,
             objective_profile_id=active_constraints.objective_profile_id,
             lifecycle_state="DRAFT",
-            solver_status="OPTIMAL",
-            message="当前没有可排产的有效订单。",
+            solver_status="INFEASIBLE" if blocked_ids else "OPTIMAL",
+            message="全部目标订单被阻塞。" if blocked_ids else "当前没有可排产的有效订单。",
         )
         plan.validation = validate_schedule_plan(
             snapshot, kitting, active_constraints, plan, schedulable_order_ids=[]
@@ -118,7 +140,9 @@ def solve_schedule(
             machine_intervals.setdefault(step.machine_id, []).append(interval)
             task_vars[(order.order_id, step.step_seq)] = (step, s_var, e_var, duration)
 
-        tardiness = model.new_int_var(0, horizon, f"tardiness_{order.order_id}")
+        tardiness = model.new_int_var(
+            0, max(0, horizon - order.due_hour), f"tardiness_{order.order_id}"
+        )
         model.add_max_equality(tardiness, [0, prev_end - order.due_hour])
         is_urgent = order.order_id in urgent_set or order.priority >= 2
         weight = 100 if order.order_id in urgent_set else (30 if is_urgent else 10)
@@ -130,6 +154,7 @@ def solve_schedule(
         if key not in task_vars:
             invalid_plan = SchedulePlan(
                 snapshot_id=snapshot.snapshot_id,
+                blocked_order_ids=blocked_ids,
                 plan_version=plan_version,
                 objective_profile_id=active_constraints.objective_profile_id,
                 lifecycle_state="DRAFT",
@@ -150,6 +175,7 @@ def solve_schedule(
         ):
             invalid_plan = SchedulePlan(
                 snapshot_id=snapshot.snapshot_id,
+                blocked_order_ids=blocked_ids,
                 plan_version=plan_version,
                 objective_profile_id=active_constraints.objective_profile_id,
                 lifecycle_state="DRAFT",
@@ -204,6 +230,7 @@ def solve_schedule(
     if raw_status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         non_solved_plan = SchedulePlan(
             snapshot_id=snapshot.snapshot_id,
+            blocked_order_ids=blocked_ids,
             plan_version=plan_version,
             objective_profile_id=profile,
             lifecycle_state="DRAFT",
@@ -267,6 +294,7 @@ def solve_schedule(
 
     plan = SchedulePlan(
         snapshot_id=snapshot.snapshot_id,
+        blocked_order_ids=blocked_ids,
         plan_version=plan_version,
         objective_profile_id=profile,
         lifecycle_state="DRAFT",
@@ -287,5 +315,215 @@ def solve_schedule(
         active_constraints,
         plan,
         schedulable_order_ids=[o.order_id for o in target_orders],
+    )
+    return plan
+
+
+@dataclass
+class _ReelOperation:
+    start: cp_model.IntVar
+    end: cp_model.IntVar
+    choices: list[tuple[CableRouting, cp_model.IntVar]]
+
+
+def _reel_operation(
+    model: cp_model.CpModel,
+    routes: list[CableRouting],
+    length: int,
+    horizon: int,
+    shifts: dict[str, list[tuple[int, int]]],
+    machines: dict[str, list[cp_model.IntervalVar]],
+    label: str,
+) -> _ReelOperation:
+    """A reel occupies one qualified machine continuously through setup and processing."""
+    start = model.new_int_var(0, horizon, f"{label}_start")
+    end = model.new_int_var(0, horizon, f"{label}_end")
+    choices = []
+    for route in routes:
+        duration = route.setup_min + math.ceil(
+            Decimal(length) / Decimal(str(route.speed_m_per_min))
+        )
+        # One choice per qualified machine; every operation must fit inside one stated shift.
+        launch_ranges = [
+            (a, b - duration) for a, b in shifts.get(route.machine_id, []) if b - a >= duration
+        ]
+        if not launch_ranges:
+            continue
+        use = model.new_bool_var(f"{label}_{route.machine_id}")
+        model.add_linear_expression_in_domain(
+            start, cp_model.Domain.from_intervals(launch_ranges)
+        ).only_enforce_if(use)
+        interval = model.new_optional_interval_var(start, duration, end, use, label)
+        machines[route.machine_id].append(interval)
+        choices.append((route, use))
+    model.add_exactly_one([use for _, use in choices])
+    return _ReelOperation(start, end, choices)
+
+
+def solve_cable_schedule(
+    snapshot: CableSnapshot,
+    scenario: CableScenario | None = None,
+    time_limit_seconds: float = 5.0,
+    *,
+    max_operation_choices: int = 10_000,
+) -> CablePlan:
+    """Solve fixed-length, non-preemptive reels in integer minutes; blocked orders remain visible."""
+    requested = scenario or CableScenario()
+    ready, blocked = assess_cable_supply(snapshot, requested)
+    binding = snapshot.model_dump_json() + requested.model_dump_json()
+    plan = CablePlan(
+        snapshot_id=snapshot.snapshot_id,
+        plan_version=hashlib.sha256(binding.encode()).hexdigest()[:16],
+        scenario=requested,
+        solver_status="MODEL_INVALID",
+        blocked=blocked,
+        message="",
+        validation=ScheduleValidationResult(passed=False),
+    )
+    signals = set(requested.urgent_order_ids) - {o.order_id for o in snapshot.orders}
+    machines = {shift.machine_id for shift in snapshot.shifts}
+    unknown_machines = {row.machine_id for row in requested.downtime} - machines
+    if signals or unknown_machines:
+        plan.message = f"未知工单或停机设备：{sorted(signals | unknown_machines)}"
+        return plan
+    frozen_blocked = {lock.order_id for lock in snapshot.frozen_tasks} - set(ready)
+    if frozen_blocked:
+        plan.message = f"冻结任务与可排工单冲突，请核实已领料或在制记录：{sorted(frozen_blocked)}"
+        return plan
+    if not ready:
+        plan.solver_status = "INFEASIBLE"
+        plan.message = "全部订单被阻塞，详见缺料与待补资料清单。"
+        return plan
+
+    model = cp_model.CpModel()
+    horizon = max(s.end_min for s in snapshot.shifts)
+    calendars = defaultdict(list)
+    intervals = defaultdict(list)
+    for shift in snapshot.shifts:
+        calendars[shift.machine_id].append((shift.start_min, shift.end_min))
+    # Normalize overlapping downtime windows so overlapping reports never consume capacity twice.
+    downtime = defaultdict(list)
+    for window in requested.downtime:
+        downtime[window.machine_id].append((window.start_min, window.end_min))
+    for machine, windows in downtime.items():
+        merged: list[tuple[int, int]] = []
+        for left, right in sorted(windows):
+            if merged and merged[-1][1] >= left:
+                left, prior_right = merged.pop()
+                right = max(right, prior_right)
+            merged.append((left, right))
+        for left, right in merged:
+            intervals[machine].append(model.new_fixed_size_interval_var(left, right - left, "检修"))
+
+    routes = defaultdict(lambda: defaultdict(list))
+    for route in snapshot.routings:
+        routes[route.product_code][route.step_seq].append(route)
+    # Budget model construction before expanding each reel into its eligible operations.
+    choices_per_reel = {
+        product: sum(map(len, stages.values())) for product, stages in routes.items()
+    }
+    estimated = sum(
+        (o.quantity_m // o.reel_m) * choices_per_reel[o.product_code]
+        for o in snapshot.orders
+        if o.order_id in ready
+    )
+    if estimated > max_operation_choices:
+        plan.solver_status = "UNKNOWN"
+        plan.message = (
+            f"预计展开 {estimated} 个盘工序机台选项，超过本地试点上限 "
+            f"{max_operation_choices}。请核对米数、盘长与本轮范围。"
+        )
+        return plan
+    operations: dict[tuple[str, int, int], _ReelOperation] = {}
+    finishes: dict[str, cp_model.IntVar] = {}
+    penalties = []
+    by_id = {o.order_id: o for o in snapshot.orders}
+    for order_id, release in ready.items():
+        order = by_id[order_id]
+        reel_ends = []
+        for reel in range(1, 1 + order.quantity_m // order.reel_m):
+            previous_end = release
+            for seq, alternatives in sorted(routes[order.product_code].items()):
+                op = _reel_operation(
+                    model,
+                    alternatives,
+                    order.reel_m,
+                    horizon,
+                    calendars,
+                    intervals,
+                    f"{order_id}_{reel}_{seq}",
+                )
+                model.add(op.start >= previous_end)
+                operations[order_id, reel, seq] = op
+                previous_end = op.end
+            reel_ends.append(previous_end)
+        finish = model.new_int_var(0, horizon, f"{order_id}_finish")
+        model.add_max_equality(finish, reel_ends)
+        delay = model.new_int_var(0, max(0, horizon - order.due_min), f"{order_id}_delay")
+        model.add_max_equality(delay, [0, finish - order.due_min])
+        weight = 100 if order_id in requested.urgent_order_ids else min(order.priority, 10) * 10
+        penalties.append(weight * delay)
+        finishes[order_id] = finish
+
+    for lock in snapshot.frozen_tasks:
+        op = operations.get((lock.order_id, lock.reel_no, lock.step_seq))
+        if op is None:
+            plan.message = (
+                f"冻结记录引用不可排工序：{lock.order_id} / {lock.reel_no} / {lock.step_seq}"
+            )
+            return plan
+        model.add(op.start == lock.start_min)
+        model.add(op.end == lock.end_min)
+        model.add_bool_or([use for route, use in op.choices if route.machine_id == lock.machine_id])
+    for ivs in intervals.values():
+        model.add_no_overlap(ivs)
+    makespan = model.new_int_var(0, horizon, "makespan")
+    model.add_max_equality(makespan, list(finishes.values()))
+    model.minimize(sum(penalties) + makespan)
+
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = time_limit_seconds
+    solver.parameters.num_search_workers = 1
+    status = solver.solve(model)
+    plan.solver_status = cast(SolverStatus, _CP_STATUS_MAP.get(status, "UNKNOWN"))
+    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        plan.message = {
+            "INFEASIBLE": "没有满足当前班次、停机、工时及冻结条件的可行解。",
+            "UNKNOWN": "限时内尚未得出结论，请保留上一版草案。",
+        }.get(plan.solver_status, "输入模型超出求解器支持范围。")
+        return plan
+
+    for (order_id, reel, seq), op in operations.items():
+        route = next(route for route, use in op.choices if solver.boolean_value(use))
+        start = solver.value(op.start)
+        order = by_id[order_id]
+        plan.tasks.append(
+            CableTask(
+                order_id=order_id,
+                reel_no=reel,
+                product_code=order.product_code,
+                length_m=order.reel_m,
+                step_seq=seq,
+                process_name=route.process_name,
+                machine_id=route.machine_id,
+                start_min=start,
+                run_start_min=start + route.setup_min,
+                end_min=solver.value(op.end),
+            )
+        )
+    plan.tasks.sort(key=lambda t: (t.start_min, t.machine_id, t.order_id, t.reel_no))
+    for order_id, finish in finishes.items():
+        due = by_id[order_id].due_min
+        actual = solver.value(finish)
+        plan.orders.append(
+            CableOrderResult(
+                order_id=order_id, due_min=due, finish_min=actual, delay_min=max(0, actual - due)
+            )
+        )
+    solution = "".join(t.model_dump_json() for t in plan.tasks)
+    plan.plan_version = hashlib.sha256((binding + solution).encode()).hexdigest()[:16]
+    plan.validation = validate_cable_plan(snapshot, requested, plan)
+    plan.message = (
+        f"已计算 {len(plan.orders)} 张工单，阻塞 {len({b.order_id for b in blocked})} 张。"
     )
     return plan

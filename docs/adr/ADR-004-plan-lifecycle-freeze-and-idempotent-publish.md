@@ -4,6 +4,8 @@
 
 **已采纳** · 2026-12-04 · SeaWorld / APS Agent Foundry Architecture
 
+小时级模型使用下述目标配置和状态字段。分钟级线缆试点的交付盘、班次和草案版本见 [ADR-005](ADR-005-cable-reels-and-local-trials.md)。
+
 ## 背景与取舍
 
 重排可能影响已开工任务。现场需要知道哪些条件可以改变、求解器得出了什么结论，以及某个版本是否已经下发。
