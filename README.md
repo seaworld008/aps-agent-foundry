@@ -1,22 +1,46 @@
-# APS Agent Foundry · 机器人高柔电缆排产实战
+# APS Agent Foundry · 面向生产制造业的智能排产 Agent
 
-**护套线上午要停 90 分钟，一盘 200 米的急单要到 08:45 才齐料。先保这张单，其他订单要等多久？**
+[![制造业 · 高级计划与排程](docs/assets/badges/manufacturing-aps.svg)](#approach)
+[![物料 · 齐套核算](docs/assets/badges/material-readiness.svg)](src/aps_agent_foundry/services/kitting.py)
+[![计划 · 急单重排](docs/assets/badges/rescheduling.svg)](docs/02-tutorials/rescheduling-lab.md)
+[![Agent · 自然语言提取](docs/assets/badges/agent-intent.svg)](docs/02-tutorials/openai-agents-sdk-zero-to-one.md)
+[![求解 · OR-Tools CP-SAT](docs/assets/badges/cp-sat.svg)](src/aps_agent_foundry/solver/ortools_aps.py)
+[![方案 · 独立校验](docs/assets/badges/validation.svg)](src/aps_agent_foundry/solver/validator.py)
 
-这是一个可以在本机运行的制造业排产智能体案例。计划员可以导入一班订单，冻结已开工的工序，试算检修和插单，再把两版计划放在同一张机台时间表上核对。开发者可以沿同一张工单，从 Excel 行追到 Agent 识别的条件、OR-Tools 的约束和独立校验结果。
+**项目愿景是让生产计划员能用日常语言提出排产要求，拿到经得起车间核对的计划。** 当急单插入、设备停机或物料晚到，计划员要知道哪些任务还能动、哪台设备有空、保住一张单会影响谁的交期。APS Agent Foundry 为这些制造业共性问题提供可运行的参考实现、建模方法和现场试点指南。
 
-[启动工作台](#quickstart) · [比较两版排程](#experiment) · [系统架构](#architecture) · [学习与现场试点](#library)
+[项目方法](#approach) · [代表案例](#cable-case) · [启动工作台](#quickstart) · [系统架构](#architecture) · [学习与现场试点](#library)
 
-![本地线缆试排工作台：左侧显示机台甘特图和变动工序，右侧设置急单与检修，下方逐单对比交付影响。](docs/assets/cable-workbench.png)
+<a id="approach"></a>
 
-## 为什么选择一盘线缆
+## 如何把车间要求变成可审阅的计划
+
+| 计划员要回答的问题 | 项目采用的方法 |
+| --- | --- |
+| 这次重排依据哪一版订单、库存和设备状态？ | 把同一时点的需求、物料、工艺和资源整理为带版本的工厂快照。 |
+| “先保这张单”具体要改什么？ | Agent 提取订单、机台和时间窗口，计划员确认后再试算。 |
+| 新计划在车间排得下吗？ | OR-Tools CP-SAT 计算工序起止，独立校验器核对物料、机台、顺序与冻结任务。 |
+| 这版草案值得采用吗？ | 在同一快照上比较延期、阻塞和移动的工序，把改变的订单交给计划员审阅。 |
+
+把这套方法带到另一个车间，第一步是确认**最小可排单位**。装配车间可能按工单或批次转序；连续加工还要说明一批能否暂停、拆分或跨班。单位、工艺路线和硬约束经现场确认后，才能编写对应的数据映射、求解规则和回归用例。[企业首访与试点定界](docs/00-discovery/enterprise-interview-and-scoping-handbook.md) · [架构决策](docs/adr/README.md) · [扩展工作流](docs/EVOLUTION.md)
+
+<a id="cable-case"></a>
+
+## 代表案例 · 机器人高柔电缆排产实战
+
+**护套线上午要停 90 分钟，一盘 200 米的急单要到 08:45 才齐料。先保这张单，其他订单要等多久？** 当前可运行的工作台用这个案例演示如何从工厂快照、排产规则一路追到逐单交期。
+
+![机器人高柔电缆案例工作台：左侧显示机台甘特图，右侧设置急单与检修，下方逐单比较交期。](docs/assets/cable-workbench.png)
+
+### 为什么用一盘线缆做案例
 
 工业机器人本体用电缆需要适应反复运动。对计划员来说，同一产品族也可能有多种规格，每种规格的芯线用量、线速、可用机台和交付盘长都可能不同。两段短线即使总长度足够，也可能无法交付一盘客户要求的连续长度。
 
-仓库以**某工业线缆制造企业**为背景，选取从已备绝缘线芯开始的生产段，覆盖成缆、护套挤出、成品检验与收盘。公开样例中的订单、线速、设备、库存和交期均为模拟值。客户订单、机台实测产能、班次和历史人工计划应在企业本机导入。首轮试点要回答的是计划员能否更快拿出可审阅的草案，以及这份草案将交期风险转移到了哪张单。[试点规则卡与取数清单](docs/00-discovery/field-checklists.md) · [影子运行与验收记录](docs/04-ecosystem/evals-guardrails-observability.md)
+本案例以**某工业线缆制造企业**为背景，选取从已备绝缘线芯开始的生产段，覆盖成缆、护套挤出、成品检验与收盘。公开样例中的订单、线速、设备、库存和交期均为模拟值。客户订单、机台实测产能、班次和历史人工计划应在企业本机导入。首轮试点要回答的是计划员能否更快拿出可审阅的草案，以及这份草案将交期风险转移到了哪张单。[试点规则卡与取数清单](docs/00-discovery/field-checklists.md) · [影子运行与验收记录](docs/04-ecosystem/evals-guardrails-observability.md)
 
 <a id="quickstart"></a>
 
-## 在本机开始一次早会
+### 在本机开始一次排产早会
 
 准备 Python 3.11+ 和 [uv](https://docs.astral.sh/uv/)。在仓库根目录执行：
 
@@ -33,7 +57,7 @@ uv run aps-workbench
 
 <a id="experiment"></a>
 
-## 同一天检修，急单提权有什么用
+### 同一天检修，急单提权有什么用
 
 ![同一快照的成缆、护套和检验机台排程，按工单和盘号标注。](docs/assets/schedule-comparison.svg)
 
@@ -53,13 +77,13 @@ uv run aps-workbench
 
 <a id="architecture"></a>
 
-## 系统架构：谁理解要求，谁计算，谁复核
+### 案例架构 · 谁理解要求，谁计算，谁复核
 
 <p align="center">
   <a href="docs/assets/scheduling-architecture.svg"><img src="docs/assets/scheduling-architecture.svg" alt="计划员在本地选择快照，确认急单和停机条件，CP-SAT 计算后由独立验证器复核"></a>
 </p>
 
-| 层次 | 在这个项目里做什么 | 从哪里开始读 |
+| 层次 | 在线缆案例中如何实现 | 从哪里开始读 |
 | --- | --- | --- |
 | 快照与业务语义 | 七张表统一排程零点、米数、物料单位、机台班次和冻结盘工序；导入时指出问题表和行 | [字段映射与金蝶只读接入](docs/03-integrations/kingdee-erp-mes-and-ortools.md) |
 | 约束求解 | 每盘连续加工，准备占机，工序按顺序，物料、班次、检修、机台资格和冻结同时生效 | [系统蓝图](docs/01-architecture/kingdee-aps-blueprint.md) · [求解与校验代码地图](docs/REPO_MAP.md) |
@@ -70,7 +94,7 @@ uv run aps-workbench
   <a href="docs/assets/approval-sequence.svg"><img src="docs/assets/approval-sequence.svg" alt="计划员核对版本，SDK 暂停并等待批准，工具返回模拟签收回执"></a>
 </p>
 
-## 四个运行入口
+### 四个案例运行入口
 
 | 运行命令 | 需要模型 | 能观察什么 |
 | --- | --- | --- |

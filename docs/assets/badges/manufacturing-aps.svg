@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="22" viewBox="0 0 148 22" role="img" aria-labelledby="title">
+  <title id="title">制造业 · 高级计划与排程</title>
+  <clipPath id="corners"><rect width="148" height="22" rx="4"/></clipPath>
+  <g clip-path="url(#corners)">
+    <rect width="50" height="22" fill="#37454a"/>
+    <rect x="50" width="98" height="22" fill="#18645d"/>
+  </g>
+  <g text-anchor="middle" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="white">
+    <text x="25" y="15">制造业</text>
+    <text x="99" y="15">高级计划与排程</text>
+  </g>
+</svg>

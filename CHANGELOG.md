@@ -7,25 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-
-- Added a local high-flex cable planning workbench with Excel/CSV imports, minute-based continuous-reel scheduling, independent validation, SVG and CSV outputs, and a reproducible field trial guide.
-- Added snapshot-bound language extraction, an approval-gated simulation, and read-only MCP tools for comparing cable plans.
-
-### Fixed
-
-- Block exhausted supply even with overtime, and map actual Kingdee due dates and remaining quantities in read-only ingestion.
-- The default MCP entry opens the cable pilot. The hourly teaching service is available as `aps-legacy-mcp`.
+## [2.0.0] - 2026-12-04
 
 ### Changed
 
-- Centered the system architecture diagram in the README.
+- Positioned APS Agent Foundry as a manufacturing scheduling agent project. Its representative case is high-flex cable for industrial robots. The README and documentation connect the reusable workflow to a runnable pilot.
+- **MCP migration:** `aps-mcp` now serves the minute-based cable pilot. Clients that use the v1 hourly tools should change the server command to `aps-legacy-mcp`. The former offline demo is available as `examples/legacy_offline_solver.py`.
 
-- Added a scalable SVG version of the README schedule comparison and its matching CSV of operations and downtime.
-- Expanded the README into an illustrated introduction for learners, planners and engineers. Added architecture, scheduling and approval diagrams, a reproducible five-scenario lab, and worked examples in the field and engineering guides.
+### Added
 
-- 2026-12-04 · Reorganized the Chinese documentation around the offline scheduling case, with a solver-generated Gantt chart, a reading guide, a source and test map, and separate field checklists for workshop use.
-- Clarified the Kingdee collector's three source forms and placeholder mappings, the solver's objective profiles, and the scope of approval and in-memory publish receipts.
+- Local planning workbench, Excel and CSV ZIP imports, continuous-reel scheduling, shift and downtime constraints, and independently checked plans.
+- Snapshot-bound language extraction, simulated human approval and read-only MCP scenario comparison.
+- Illustrated tutorials, reproducible experiments, vector diagrams with CSV data, and field worksheets for shadow trials.
+- Locally hosted capability badges link manufacturing APS, material readiness, rush-order rescheduling, natural-language extraction, CP-SAT solving and independent validation to the relevant guides and code.
+
+### Fixed
+
+- Orders with insufficient stock and inbound supply stay blocked during overtime.
+- The read-only Kingdee collector uses actual due dates and remaining quantities.
 
 ## [1.0.0] - 2026-12-04
 
