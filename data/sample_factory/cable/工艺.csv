@@ -1,0 +1,10 @@
+规格,工序序号,工序名称,机台,米每分钟,准备换型分钟
+FLEX-A,1,成缆,TWIST-1,5,5
+FLEX-A,2,护套挤出,SHEATH-1,4,10
+FLEX-A,3,成品检验与收盘,QC-1,10,3
+FLEX-B,1,成缆,TWIST-1,4,5
+FLEX-B,2,护套挤出,SHEATH-1,4,12
+FLEX-B,3,成品检验与收盘,QC-1,10,3
+FLEX-C,1,成缆,TWIST-1,3,5
+FLEX-C,2,护套挤出,SHEATH-1,4,14
+FLEX-C,3,成品检验与收盘,QC-1,10,3

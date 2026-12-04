@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="scheduling-architecture" width="404" class="flowchart" style="background-color:#f8faf9" viewBox="0 0 403.6015625 541" role="graphics-document document" aria-roledescription="flowchart-v2" height="541">
-<title>排产系统中的模型、快照与求解器</title>
+<svg xmlns="http://www.w3.org/2000/svg" id="scheduling-architecture" width="789" class="flowchart" style="background-color:#f8faf9" viewBox="0 0 788.4609375 581.2000122070312" role="graphics-document document" aria-roledescription="flowchart-v2" height="582">
+<title>线缆试排与独立校验</title>
 <style>#scheduling-architecture{font-family:Arial,Microsoft YaHei,sans-serif;font-size:16px;fill:#193548;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#scheduling-architecture .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#scheduling-architecture .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#scheduling-architecture .error-icon{fill:hsl(354.5454545455, 26.8292682927%, 96.9607843137%);}#scheduling-architecture .error-text{fill:rgb(5.6707317074, 9.8292682928, 9.4512195123);stroke:rgb(5.6707317074, 9.8292682928, 9.4512195123);}#scheduling-architecture .edge-thickness-normal{stroke-width:1px;}#scheduling-architecture .edge-thickness-thick{stroke-width:3.5px;}#scheduling-architecture .edge-pattern-solid{stroke-dasharray:0;}#scheduling-architecture .edge-thickness-invisible{stroke-width:0;fill:none;}#scheduling-architecture .edge-pattern-dashed{stroke-dasharray:3;}#scheduling-architecture .edge-pattern-dotted{stroke-dasharray:2;}#scheduling-architecture .marker{fill:#597481;stroke:#597481;}#scheduling-architecture .marker.cross{stroke:#597481;}#scheduling-architecture svg{font-family:Arial,Microsoft YaHei,sans-serif;font-size:16px;}#scheduling-architecture p{margin:0;}#scheduling-architecture .label{font-family:Arial,Microsoft YaHei,sans-serif;color:#193548;}#scheduling-architecture .cluster-label text{fill:rgb(5.6707317074, 9.8292682928, 9.4512195123);}#scheduling-architecture .cluster-label span{color:rgb(5.6707317074, 9.8292682928, 9.4512195123);}#scheduling-architecture .cluster-label span p{background-color:transparent;}#scheduling-architecture .label text,#scheduling-architecture span{fill:#193548;color:#193548;}#scheduling-architecture .node rect,#scheduling-architecture .node circle,#scheduling-architecture .node ellipse,#scheduling-architecture .node polygon,#scheduling-architecture .node path{fill:#e5f0ef;stroke:#547988;stroke-width:1px;}#scheduling-architecture .rough-node .label text,#scheduling-architecture .node .label text,#scheduling-architecture .image-shape .label,#scheduling-architecture .icon-shape .label{text-anchor:middle;}#scheduling-architecture .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#scheduling-architecture .rough-node .label,#scheduling-architecture .node .label,#scheduling-architecture .image-shape .label,#scheduling-architecture .icon-shape .label{text-align:center;}#scheduling-architecture .node.clickable{cursor:pointer;}#scheduling-architecture .root .anchor path{fill:#597481!important;stroke-width:0;stroke:#597481;}#scheduling-architecture .arrowheadPath{fill:#0b0b0b;}#scheduling-architecture .edgePath .path{stroke:#597481;stroke-width:2.0px;}#scheduling-architecture .flowchart-link{stroke:#597481;fill:none;}#scheduling-architecture .edgeLabel{background-color:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);text-align:center;}#scheduling-architecture .edgeLabel p{background-color:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);}#scheduling-architecture .edgeLabel rect{opacity:0.5;background-color:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);fill:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);}#scheduling-architecture .labelBkg{background-color:rgba(240, 239, 228.9999999999, 0.5);}#scheduling-architecture .cluster rect{fill:hsl(354.5454545455, 26.8292682927%, 96.9607843137%);stroke:hsl(354.5454545455, 0%, 86.9607843137%);stroke-width:1px;}#scheduling-architecture .cluster text{fill:rgb(5.6707317074, 9.8292682928, 9.4512195123);}#scheduling-architecture .cluster span{color:rgb(5.6707317074, 9.8292682928, 9.4512195123);}#scheduling-architecture div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:Arial,Microsoft YaHei,sans-serif;font-size:12px;background:hsl(354.5454545455, 26.8292682927%, 96.9607843137%);border:1px solid hsl(354.5454545455, 0%, 86.9607843137%);border-radius:2px;pointer-events:none;z-index:100;}#scheduling-architecture .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#193548;}#scheduling-architecture rect.text{fill:none;stroke-width:0;}#scheduling-architecture .icon-shape,#scheduling-architecture .image-shape{background-color:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);text-align:center;}#scheduling-architecture .icon-shape p,#scheduling-architecture .image-shape p{background-color:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);padding:2px;}#scheduling-architecture .icon-shape rect,#scheduling-architecture .image-shape rect{opacity:0.5;background-color:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);fill:hsl(54.5454545455, 26.8292682927%, 91.9607843137%);}#scheduling-architecture .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#scheduling-architecture .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#scheduling-architecture :root{--mermaid-font-family:Arial,Microsoft YaHei,sans-serif;}#scheduling-architecture .data rect{fill:#e8f1f4!important;stroke:#547988!important;color:#183847!important;}#scheduling-architecture .data polygon{fill:#e8f1f4!important;stroke:#547988!important;color:#183847!important;}#scheduling-architecture .data ellipse{fill:#e8f1f4!important;stroke:#547988!important;color:#183847!important;}#scheduling-architecture .data circle{fill:#e8f1f4!important;stroke:#547988!important;color:#183847!important;}#scheduling-architecture .data path{fill:#e8f1f4!important;stroke:#547988!important;color:#183847!important;}#scheduling-architecture .data tspan{fill:#183847!important;}#scheduling-architecture .compute rect{fill:#d7efea!important;stroke:#368378!important;color:#153e39!important;}#scheduling-architecture .compute polygon{fill:#d7efea!important;stroke:#368378!important;color:#153e39!important;}#scheduling-architecture .compute ellipse{fill:#d7efea!important;stroke:#368378!important;color:#153e39!important;}#scheduling-architecture .compute circle{fill:#d7efea!important;stroke:#368378!important;color:#153e39!important;}#scheduling-architecture .compute path{fill:#d7efea!important;stroke:#368378!important;color:#153e39!important;}#scheduling-architecture .compute tspan{fill:#153e39!important;}#scheduling-architecture .human rect{fill:#fbeddc!important;stroke:#ac7741!important;color:#573817!important;}#scheduling-architecture .human polygon{fill:#fbeddc!important;stroke:#ac7741!important;color:#573817!important;}#scheduling-architecture .human ellipse{fill:#fbeddc!important;stroke:#ac7741!important;color:#573817!important;}#scheduling-architecture .human circle{fill:#fbeddc!important;stroke:#ac7741!important;color:#573817!important;}#scheduling-architecture .human path{fill:#fbeddc!important;stroke:#ac7741!important;color:#573817!important;}#scheduling-architecture .human tspan{fill:#573817!important;}</style>
 <g>
 <marker id="scheduling-architecture_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
@@ -23,14 +23,17 @@
 <g class="root">
 <g class="clusters"/>
 <g class="edgePaths">
-<path d="M100.734,55L100.734,73L100.734,87" id="L_orders_snap_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_orders_snap_0" data-points="W3sieCI6MTAwLjczNDM3NSwieSI6NTV9LHsieCI6MTAwLjczNDM3NSwieSI6NzN9LHsieCI6MTAwLjczNDM3NSwieSI6OTF9XQ==" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
-<path d="M308.602,55L308.602,73L308.602,87" id="L_ask_agent_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_ask_agent_0" data-points="W3sieCI6MzA4LjYwMTU2MjUsInkiOjU1fSx7IngiOjMwOC42MDE1NjI1LCJ5Ijo3M30seyJ4IjozMDguNjAxNTYyNSwieSI6OTF9XQ==" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
-<path d="M100.734,138L100.734,166.5L109.896,191.249" id="L_snap_checks_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_snap_checks_0" data-points="W3sieCI6MTAwLjczNDM3NSwieSI6MTM4fSx7IngiOjEwMC43MzQzNzUsInkiOjE2Ni41fSx7IngiOjExMS4yODQ4NTU3NjkyMzA3NywieSI6MTk1fV0=" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
-<path d="M270.301,138L223.852,166.5L170.501,193.209" id="L_agent_checks_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_agent_checks_0" data-points="W3sieCI6MjcwLjMwMTA4MTczMDc2OTIsInkiOjEzOH0seyJ4IjoyMjMuODUxNTYyNSwieSI6MTY2LjV9LHsieCI6MTY2LjkyNDM1Mzk2NjM0NjE2LCJ5IjoxOTV9XQ==" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
-<path d="M317.301,138L327.852,166.5L327.852,218.5L327.852,270.5L264.059,297.444" id="L_agent_solve_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_agent_solve_0" data-points="W3sieCI6MzE3LjMwMTA4MTczMDc2OTIsInkiOjEzOH0seyJ4IjozMjcuODUxNTYyNSwieSI6MTY2LjV9LHsieCI6MzI3Ljg1MTU2MjUsInkiOjIxOC41fSx7IngiOjMyNy44NTE1NjI1LCJ5IjoyNzAuNX0seyJ4IjoyNjAuMzczODczMTk3MTE1MzYsInkiOjI5OX1d" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
-<path d="M119.984,242L119.984,270.5L163.025,296.908" id="L_checks_solve_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_checks_solve_0" data-points="W3sieCI6MTE5Ljk4NDM3NSwieSI6MjQyfSx7IngiOjExOS45ODQzNzUsInkiOjI3MC41fSx7IngiOjE2Ni40MzM4OTQyMzA3NjkyMywieSI6Mjk5fV0=" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
-<path d="M204.734,346L204.734,364L204.734,378" id="L_solve_audit_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_solve_audit_0" data-points="W3sieCI6MjA0LjczNDM3NSwieSI6MzQ2fSx7IngiOjIwNC43MzQzNzUsInkiOjM2NH0seyJ4IjoyMDQuNzM0Mzc1LCJ5IjozODJ9XQ==" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
-<path d="M204.734,429L204.734,457.5L204.734,482" id="L_audit_report_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_audit_report_0" data-points="W3sieCI6MjA0LjczNDM3NSwieSI6NDI5fSx7IngiOjIwNC43MzQzNzUsInkiOjQ1Ny41fSx7IngiOjIwNC43MzQzNzUsInkiOjQ4Nn1d" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
+<path d="M157.5,72.6L157.5,87.6L157.5,98.6" id="L_source_input_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_source_input_0" data-points="W3sieCI6MTU3LjUsInkiOjcyLjU5OTk5ODQ3NDEyMTF9LHsieCI6MTU3LjUsInkiOjg3LjU5OTk5ODQ3NDEyMTF9LHsieCI6MTU3LjUsInkiOjEwMi41OTk5OTg0NzQxMjExfV0=" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
+<path d="M157.5,149.6L157.5,164.6L157.5,175.6" id="L_input_snap_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_input_snap_0" data-points="W3sieCI6MTU3LjUsInkiOjE0OS41OTk5OTg0NzQxMjExfSx7IngiOjE1Ny41LCJ5IjoxNjQuNTk5OTk4NDc0MTIxMX0seyJ4IjoxNTcuNSwieSI6MTc5LjU5OTk5ODQ3NDEyMTF9XQ==" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
+<path d="M437.75,226.6L437.75,241.6L480.473,255.373" id="L_planner_scenario_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_planner_scenario_0" data-points="W3sieCI6NDM3Ljc1LCJ5IjoyMjYuNTk5OTk4NDc0MTIxMX0seyJ4Ijo0MzcuNzUsInkiOjI0MS41OTk5OTg0NzQxMjExfSx7IngiOjQ4NC4yODAyODYxMjAxMjk4NiwieSI6MjU2LjU5OTk5ODQ3NDEyMTF9XQ==" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
+<path d="M676.605,226.6L676.605,241.6L633.882,255.373" id="L_agent_scenario_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_agent_scenario_0" data-points="W3sieCI6Njc2LjYwNTQ2ODc1LCJ5IjoyMjYuNTk5OTk4NDc0MTIxMX0seyJ4Ijo2NzYuNjA1NDY4NzUsInkiOjI0MS41OTk5OTg0NzQxMjExfSx7IngiOjYzMC4wNzUxODI2Mjk4NzAxLCJ5IjoyNTYuNTk5OTk4NDc0MTIxMX1d" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
+<path d="M157.5,226.6L157.5,241.6L157.5,252.6" id="L_snap_kit_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_snap_kit_0" data-points="W3sieCI6MTU3LjUsInkiOjIyNi41OTk5OTg0NzQxMjExfSx7IngiOjE1Ny41LCJ5IjoyNDEuNTk5OTk4NDc0MTIxMX0seyJ4IjoxNTcuNSwieSI6MjU2LjU5OTk5ODQ3NDEyMTF9XQ==" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
+<path d="M134.959,303.6L110.5,329.1L110.5,378.1L110.5,416.6L110.5,436.4" id="L_kit_block_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_kit_block_0" data-points="W3sieCI6MTM0Ljk1OTE4MzY3MzQ2OTQsInkiOjMwMy41OTk5OTg0NzQxMjExfSx7IngiOjExMC41LCJ5IjozMjkuMDk5OTk4NDc0MTIxMX0seyJ4IjoxMTAuNSwieSI6Mzc4LjA5OTk5ODQ3NDEyMTF9LHsieCI6MTEwLjUsInkiOjQxNi41OTk5OTg0NzQxMjExfSx7IngiOjExMC41LCJ5Ijo0NDAuMzk5OTk3NzExMTgxNjR9XQ==" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
+<path d="M218.168,303.6L284,329.1L397.795,353.753" id="L_kit_cp_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_kit_cp_0" data-points="W3sieCI6MjE4LjE2ODM2NzM0NjkzODc3LCJ5IjozMDMuNTk5OTk4NDc0MTIxMX0seyJ4IjoyODQsInkiOjMyOS4wOTk5OTg0NzQxMjExfSx7IngiOjQwMS43MDQ3MzkzMTc2MDIwNSwieSI6MzU0LjU5OTk5ODQ3NDEyMTF9XQ==" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
+<path d="M557.178,303.6L557.178,329.1L535.487,351.713" id="L_scenario_cp_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_scenario_cp_0" data-points="W3sieCI6NTU3LjE3NzczNDM3NSwieSI6MzAzLjU5OTk5ODQ3NDEyMTF9LHsieCI6NTU3LjE3NzczNDM3NSwieSI6MzI5LjA5OTk5ODQ3NDEyMTF9LHsieCI6NTMyLjcxODU1MDcwMTUzMDYsInkiOjM1NC41OTk5OTg0NzQxMjExfV0=" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
+<path d="M510.178,401.6L510.178,416.6L510.178,427.6" id="L_cp_verify_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_cp_verify_0" data-points="W3sieCI6NTEwLjE3NzczNDM3NSwieSI6NDAxLjU5OTk5ODQ3NDEyMTF9LHsieCI6NTEwLjE3NzczNDM3NSwieSI6NDE2LjU5OTk5ODQ3NDEyMTF9LHsieCI6NTEwLjE3NzczNDM3NSwieSI6NDMxLjU5OTk5ODQ3NDEyMTF9XQ==" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
+<path d="M510.178,496.2L510.178,511.2L464.719,525.035" id="L_verify_review_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_verify_review_0" data-points="W3sieCI6NTEwLjE3NzczNDM3NSwieSI6NDk2LjE5OTk5Njk0ODI0MjJ9LHsieCI6NTEwLjE3NzczNDM3NSwieSI6NTExLjE5OTk5Njk0ODI0MjJ9LHsieCI6NDYwLjg5MjAyMDA4OTI4NTcsInkiOjUyNi4xOTk5OTY5NDgyNDIyfV0=" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
+<path d="M110.5,487.4L110.5,511.2L260.717,532.371" id="L_block_review_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_block_review_0" data-points="W3sieCI6MTEwLjUsInkiOjQ4Ny4zOTk5OTc3MTExODE2NH0seyJ4IjoxMTAuNSwieSI6NTExLjE5OTk5Njk0ODI0MjJ9LHsieCI6MjY0LjY3NzczNDM3NSwieSI6NTMyLjkyODg2NDM3MjI5NX1d" marker-end="url(#scheduling-architecture_flowchart-v2-pointEnd)"/>
 </g>
 <g class="edgeLabels">
 <g>
@@ -45,160 +48,228 @@
 <g>
 <rect class="background" style="stroke: none"/>
 </g>
+<g>
+<rect class="background" style="stroke: none"/>
+</g>
+<g>
+<rect class="background" style="stroke: none"/>
+</g>
+<g>
+<rect class="background" style="stroke: none"/>
+</g>
+<g>
+<rect class="background" style="stroke: none"/>
+</g>
+<g>
+<rect class="background" style="stroke: none"/>
+</g>
 <g class="edgeLabel">
-<g class="label" data-id="L_orders_snap_0" transform="translate(0, 0)">
+<g class="label" data-id="L_source_input_0" transform="translate(0, 0)">
 <text y="-10.1">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"/>
 </text>
 </g>
 </g>
 <g class="edgeLabel">
-<g class="label" data-id="L_ask_agent_0" transform="translate(0, 0)">
+<g class="label" data-id="L_input_snap_0" transform="translate(0, 0)">
 <text y="-10.1">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"/>
 </text>
 </g>
 </g>
 <g class="edgeLabel">
-<g class="label" data-id="L_snap_checks_0" transform="translate(0, 0)">
+<g class="label" data-id="L_planner_scenario_0" transform="translate(0, 0)">
 <text y="-10.1">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"/>
 </text>
 </g>
 </g>
-<g class="edgeLabel" transform="translate(223.8515625, 166.5)">
-<g class="label" data-id="L_agent_checks_0" transform="translate(-18.5, -10.5)">
+<g class="edgeLabel">
+<g class="label" data-id="L_agent_scenario_0" transform="translate(0, 0)">
+<text y="-10.1">
+<tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"/>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" data-id="L_snap_kit_0" transform="translate(0, 0)">
+<text y="-10.1">
+<tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"/>
+</text>
+</g>
+</g>
+<g class="edgeLabel" transform="translate(110.5, 378.0999984741211)">
+<g class="label" data-id="L_kit_block_0" transform="translate(-18.5, -10.5)">
 <g>
 <rect class="background" style="" x="-3" y="0" width="37" height="21"/>
 <text y="-10.1" style="">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">调用</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">缺口</tspan>
 </tspan>
 </text>
 </g>
 </g>
 </g>
-<g class="edgeLabel" transform="translate(327.8515625, 218.5)">
-<g class="label" data-id="L_agent_solve_0" transform="translate(-58.5, -10.5)">
+<g class="edgeLabel" transform="translate(284, 329.0999984741211)">
+<g class="label" data-id="L_kit_cp_0" transform="translate(-74, -10.5)">
 <g>
-<rect class="background" style="" x="-2" y="0" width="117" height="21"/>
+<rect class="background" style="" x="-2" y="0" width="148" height="21"/>
 <text y="-10.1" style="">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">急单与检修条件</tspan>
-</tspan>
-</text>
-</g>
-</g>
-</g>
-<g class="edgeLabel" transform="translate(119.984375, 270.5)">
-<g class="label" data-id="L_checks_solve_0" transform="translate(-74.5, -10.5)">
-<g>
-<rect class="background" style="" x="-2" y="0" width="149" height="21"/>
-<text y="-10.1" style="">
-<tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">可排订单与开工下界</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">可排订单和到料时点</tspan>
 </tspan>
 </text>
 </g>
 </g>
 </g>
 <g class="edgeLabel">
-<g class="label" data-id="L_solve_audit_0" transform="translate(0, 0)">
+<g class="label" data-id="L_scenario_cp_0" transform="translate(0, 0)">
 <text y="-10.1">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"/>
 </text>
 </g>
 </g>
-<g class="edgeLabel" transform="translate(204.734375, 457.5)">
-<g class="label" data-id="L_audit_report_0" transform="translate(-58.5, -10.5)">
-<g>
-<rect class="background" style="" x="-3" y="0" width="117" height="21"/>
-<text y="-10.1" style="">
-<tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">状态与工序明细</tspan>
-</tspan>
+<g class="edgeLabel">
+<g class="label" data-id="L_cp_verify_0" transform="translate(0, 0)">
+<text y="-10.1">
+<tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"/>
 </text>
 </g>
+</g>
+<g class="edgeLabel">
+<g class="label" data-id="L_verify_review_0" transform="translate(0, 0)">
+<text y="-10.1">
+<tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"/>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" data-id="L_block_review_0" transform="translate(0, 0)">
+<text y="-10.1">
+<tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"/>
+</text>
 </g>
 </g>
 </g>
 <g class="nodes">
-<g class="node default data" id="flowchart-orders-0" transform="translate(100.734375, 31.5)">
-<rect class="basic label-container" style="fill:#e8f1f4 !important;stroke:#547988 !important" x="-92.734375" y="-23.5" width="185.46875" height="47"/>
+<g class="node default data" id="flowchart-source-0" transform="translate(157.5, 40.29999923706055)">
+<rect class="basic label-container" style="fill:#e8f1f4 !important;stroke:#547988 !important" x="-126.5" y="-32.29999923706055" width="253" height="64.5999984741211"/>
+<g class="label" style="color:#183847 !important" transform="translate(0, -17.299999237060547)">
+<rect/>
+<g>
+<rect class="background" style="stroke: none"/>
+<text y="-10.1" style="fill:#183847 !important">
+<tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">订单、物料、工艺、班次与</tspan>
+</tspan>
+<tspan class="text-outer-tspan" x="0" y="1em" dy="1.1em">
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">冻结记录</tspan>
+</tspan>
+</text>
+</g>
+</g>
+</g>
+<g class="node default data" id="flowchart-input-1" transform="translate(157.5, 126.0999984741211)">
+<rect class="basic label-container" style="fill:#e8f1f4 !important;stroke:#547988 !important" x="-87" y="-23.5" width="174" height="47"/>
 <g class="label" style="color:#183847 !important" transform="translate(0, -8.5)">
 <rect/>
 <g>
 <rect class="background" style="stroke: none"/>
 <text y="-10.1" style="fill:#183847 !important">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">订单</tspan>
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> ·</tspan>
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 库存</tspan>
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> ·</tspan>
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 工艺</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">导入与字段检查</tspan>
 </tspan>
 </text>
 </g>
 </g>
 </g>
-<g class="node default data" id="flowchart-snap-1" transform="translate(100.734375, 114.5)">
-<rect class="basic label-container" style="fill:#e8f1f4 !important;stroke:#547988 !important" x="-62" y="-23.5" width="124" height="47"/>
+<g class="node default data" id="flowchart-snap-3" transform="translate(157.5, 203.0999984741211)">
+<rect class="basic label-container" style="fill:#e8f1f4 !important;stroke:#547988 !important" x="-78.5" y="-23.5" width="157" height="47"/>
 <g class="label" style="color:#183847 !important" transform="translate(0, -8.5)">
 <rect/>
 <g>
 <rect class="background" style="stroke: none"/>
 <text y="-10.1" style="fill:#183847 !important">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">工厂快照</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">本次工厂快照</tspan>
 </tspan>
 </text>
 </g>
 </g>
 </g>
-<g class="node default human" id="flowchart-ask-2" transform="translate(308.6015625, 31.5)">
-<rect class="basic label-container" style="fill:#fbeddc !important;stroke:#ac7741 !important" x="-87" y="-23.5" width="174" height="47"/>
+<g class="node default human" id="flowchart-planner-4" transform="translate(437.75, 203.0999984741211)">
+<rect class="basic label-container" style="fill:#fbeddc !important;stroke:#ac7741 !important" x="-111" y="-23.5" width="222" height="47"/>
 <g class="label" style="color:#573817 !important" transform="translate(0, -8.5)">
 <rect/>
 <g>
 <rect class="background" style="stroke: none"/>
 <text y="-10.1" style="fill:#573817 !important">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">计划员提出要求</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">计划员输入急单与检修</tspan>
 </tspan>
 </text>
 </g>
 </g>
 </g>
-<g class="node default" id="flowchart-agent-3" transform="translate(308.6015625, 114.5)">
-<rect class="basic label-container" style="" x="-85.6328125" y="-23.5" width="171.265625" height="47"/>
+<g class="node default" id="flowchart-scenario-5" transform="translate(557.177734375, 280.0999984741211)">
+<rect class="basic label-container" style="" x="-79" y="-23.5" width="158" height="47"/>
 <g class="label" style="" transform="translate(0, -8.5)">
 <rect/>
 <g>
 <rect class="background" style="stroke: none"/>
 <text y="-10.1" style="">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Agent</tspan>
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 选择工具</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">确认情景参数</tspan>
 </tspan>
 </text>
 </g>
 </g>
 </g>
-<g class="node default compute" id="flowchart-checks-5" transform="translate(119.984375, 218.5)">
-<rect class="basic label-container" style="fill:#d7efea !important;stroke:#368378 !important" x="-87" y="-23.5" width="174" height="47"/>
+<g class="node default" id="flowchart-agent-6" transform="translate(676.60546875, 203.0999984741211)">
+<rect class="basic label-container" style="" x="-103.85546875" y="-23.5" width="207.7109375" height="47"/>
+<g class="label" style="" transform="translate(0, -8.5)">
+<rect/>
+<g>
+<rect class="background" style="stroke: none"/>
+<text y="-10.1" style="">
+<tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">可选</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> Agent</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 提取参数</tspan>
+</tspan>
+</text>
+</g>
+</g>
+</g>
+<g class="node default compute" id="flowchart-kit-9" transform="translate(157.5, 280.0999984741211)">
+<rect class="basic label-container" style="fill:#d7efea !important;stroke:#368378 !important" x="-79" y="-23.5" width="158" height="47"/>
 <g class="label" style="color:#153e39 !important" transform="translate(0, -8.5)">
 <rect/>
 <g>
 <rect class="background" style="stroke: none"/>
 <text y="-10.1" style="fill:#153e39 !important">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">体检与物料齐套</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">整单物料分配</tspan>
 </tspan>
 </text>
 </g>
 </g>
 </g>
-<g class="node default compute" id="flowchart-solve-9" transform="translate(204.734375, 322.5)">
+<g class="node default" id="flowchart-block-11" transform="translate(110.5, 463.89999771118164)">
+<rect class="basic label-container" style="" x="-102.5" y="-23.5" width="205" height="47"/>
+<g class="label" style="" transform="translate(0, -8.5)">
+<rect/>
+<g>
+<rect class="background" style="stroke: none"/>
+<text y="-10.1" style="">
+<tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">待补资料与阻塞清单</tspan>
+</tspan>
+</text>
+</g>
+</g>
+</g>
+<g class="node default compute" id="flowchart-cp-13" transform="translate(510.177734375, 378.0999984741211)">
 <rect class="basic label-container" style="fill:#d7efea !important;stroke:#368378 !important" x="-109.32421875" y="-23.5" width="218.6484375" height="47"/>
 <g class="label" style="color:#153e39 !important" transform="translate(0, -8.5)">
 <rect/>
@@ -207,35 +278,38 @@
 <text y="-10.1" style="fill:#153e39 !important">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
 <tspan font-style="normal" class="text-inner-tspan" font-weight="normal">CP-SAT</tspan>
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 计算工序排程</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 按交付盘排程</tspan>
 </tspan>
 </text>
 </g>
 </g>
 </g>
-<g class="node default compute" id="flowchart-audit-13" transform="translate(204.734375, 405.5)">
-<rect class="basic label-container" style="fill:#d7efea !important;stroke:#368378 !important" x="-62.5" y="-23.5" width="125" height="47"/>
-<g class="label" style="color:#153e39 !important" transform="translate(0, -8.5)">
+<g class="node default compute" id="flowchart-verify-17" transform="translate(510.177734375, 463.89999771118164)">
+<rect class="basic label-container" style="fill:#d7efea !important;stroke:#368378 !important" x="-126.5" y="-32.29999923706055" width="253" height="64.5999984741211"/>
+<g class="label" style="color:#153e39 !important" transform="translate(0, -17.299999237060547)">
 <rect/>
 <g>
 <rect class="background" style="stroke: none"/>
 <text y="-10.1" style="fill:#153e39 !important">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">独立校验</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">独立复核工序、齐套与机台</tspan>
+</tspan>
+<tspan class="text-outer-tspan" x="0" y="1em" dy="1.1em">
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">占用</tspan>
 </tspan>
 </text>
 </g>
 </g>
 </g>
-<g class="node default human" id="flowchart-report-15" transform="translate(204.734375, 509.5)">
-<rect class="basic label-container" style="fill:#fbeddc !important;stroke:#ac7741 !important" x="-110.5" y="-23.5" width="221" height="47"/>
+<g class="node default human" id="flowchart-review-19" transform="translate(383.677734375, 549.6999969482422)">
+<rect class="basic label-container" style="fill:#fbeddc !important;stroke:#ac7741 !important" x="-119" y="-23.5" width="238" height="47"/>
 <g class="label" style="color:#573817 !important" transform="translate(0, -8.5)">
 <rect/>
 <g>
 <rect class="background" style="stroke: none"/>
 <text y="-10.1" style="fill:#573817 !important">
 <tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em">
-<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">计划员查看草案与延期</tspan>
+<tspan font-style="normal" class="text-inner-tspan" font-weight="normal">查看交付差异与导出草案</tspan>
 </tspan>
 </text>
 </g>

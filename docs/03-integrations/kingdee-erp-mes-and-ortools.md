@@ -1,73 +1,51 @@
-# 从金蝶表单到 OR-Tools 约束
+# 工单、物料与工艺如何进入线缆排程
 
-[文档中心](../README.md) / 数据与求解
+[文档中心](../README.md) / 数据接入
 
-本章沿一条数据链排查问题：源单据 → `FactorySnapshot` → 齐套报告 → `SchedulePlan`。排查“为什么把这张单排到下午”时，先找输入里的交期、数量、可用料与工艺，再看模型施加了哪些限制。
+试点使用某工业线缆企业的合成订单，排程单位为**成品米、整分钟和交付盘**。第一次陪计划员试用时，可以先把纸面工单上的交付数量、盘长、承诺时间与工作簿的一行对应起来，再核对 BOM 单位、机台线速和实际班次。
 
-## 确认产品、账号和取数范围
+## 带一张订单走完七张表
 
-现有采集器面向金蝶云·星空 K/3 Cloud。苍穹 / 星瀚、星辰需要核实各自的开放接口和授权；老版本 K/3 WISE、KIS 应先向实施方核实可用的查询接口、只读视图或导出方式。已有 APS 的企业可以现场演示一次“传参、试算、取结果”，决定是否复用现有引擎。[现场核查表](../00-discovery/field-checklists.md)
+从本地网页下载带样例的 Excel 工作簿或 CSV 压缩包。两个格式包含相同的数据，重新导入后会得到相同的快照编号。CSV 包内文件直接位于 ZIP 根目录，以表名命名，采用 UTF-8 编码。现场改表时保留工作表名与表头，日期按本地时间填写到分钟，公式列粘贴为值。[七张源表](../../data/sample_factory/cable/) · [导入器与模板生成](../../src/aps_agent_foundry/connectors/cable_files.py)
 
-`KingdeeConfig.from_env()` 从进程环境读取 `KINGDEE_SERVER_URL`、`KINGDEE_ACCT_ID`、`KINGDEE_USERNAME`、`KINGDEE_APP_ID`、`KINGDEE_APP_SEC`。如使用仓库根目录的 `.env`，独立调用采集器前先运行 `load_project_env()`。用测试账套的只读应用和用户验证字段及组织范围。[模板](../../.env.example) · [只读采集器](../../src/aps_agent_foundry/connectors/kingdee_k3cloud.py)
-
-| 来源 | 实际使用的字段或输入 | 映射与边界 |
+| 表 | 需要填写 | 样例 CBL-02 的核对点 |
 | --- | --- | --- |
-| 生产订单 `PRD_MO` | `FBillNo`、物料编码及名称、`FQty`、`FStockInQuaAuxQty`、`FPlanFinishDate`、`FStatus` | 读取审核且状态为 3、4 的订单。目前剩余量至少取 1；交期用行序 `24 + 8 × idx` 小时占位。现场要处理已完工行、单据行主键和真实交期 |
-| BOM `ENG_BOM` | 母件、`FTreeEntity_FChildItemId.FNumber`、`FNumerator`、`FDominator` | 审核且启用的单层 BOM。分子/分母折算单耗，需与工艺员确认版本、单位和损耗 |
-| 即时库存 `STK_Inventory` | `FMaterialId.FNumber`、`FAvailableQty` | 查询 `FBaseQty > 0` 的行后按物料汇总。仓库范围、锁库与待检口径须核实 |
-| 工艺路线（候选表 `ENG_Route`） | `extra_routings` 参数 | 调用方传入 `RoutingStep` 列表，采集器据此生成机台清单 |
-| 采购在途（候选表 `PUR_PurchaseOrder`） | `incoming_qty`、`arrival_hour` | 样例 JSON 提供这些值。接入实际采购到货还需实现映射 |
+| 时间基准 | 一行排程零点，日期和时区，未写时区的时间采用 UTC+08:00 | 样例零点为 2026-06-01 08:00，所有班次、到料和交期以此换算 |
+| 订单 | 唯一订单行、规格、订单米数、单盘米数、承诺交期、优先级 | 规格 FLEX-B，200 米，交付 1 盘 × 200 米，11:30 前完工 |
+| 物料清单 | 每个规格每种子料的每米单耗与单位 | 每米消耗 6 m 的 CORE-B 和 0.08 kg 的 JACKET |
+| 库存 | 按可用于该试点的物料填现货、确认在途、到料时刻和单位 | CORE-B 现货 600 m，另有 600 m 于 08:45 确认到料 |
+| 工艺 | 规格、工序序号、工序名称、机台、米/分钟、每盘准备换型分钟 | FLEX-B 依次经过成缆、护套挤出和检验收盘。相同工序的不同可用机台可分别登记 |
+| 班次 | 每个机台的可用起止时间，采用左闭右开区间 | 样例设备有 08:00–12:00 和 12:30–18:00 两段，午间休息须在排产中避让 |
+| 冻结 | 订单行、盘号（从 1 开始）、工序、机台和已确认的起止时间 | 复演时保留 CBL-01 第 1 盘的第 1 道工序，TWIST-1 在前 45 分钟被占用 |
 
-采集器用 `ValidateUserByAppSecret` 登录，复用同一 HTTP 会话。`ExecuteBillQuery` 每页默认 1000 行，按 `StartRow`、`Limit` 翻页，遇到空页或短页结束。当前快照标识为固定字符串 `KINGDEE_LIVE_SNAPSHOT`，试点需要约定可追踪的快照编号。[分页与认证测试](../../tests/test_kingdee_connector.py)
+**先核实需求单位。** CBL-02 的 200 米是成品长度，每米需要 6 米已备线芯，故其 CORE-B 需求为 1,200 m。护套料按千克计量。导入器校验同一物料跨表单位一致，余量、预计实到和换算系数应由仓库或工艺员确认。每种物料可登记一批已确认在途，多批、预留、质检冻结等现场情况须先给出可用量口径。
 
-## 对接时先复现一张单
+**再核实开工条件。** 在途数量大于零时必须有确认到料时间。示例 CBL-04 使用另一种线芯，已知供应不足，可用于演练阻塞原因。成品规格、盘长、线速和换型时间均为教学参数，部署时应用签认的工艺卡替换。跨班连续生产需要在班次中声明可用窗口；只有真实允许连续占用时才能填为连续窗口。
 
-1. 以工单行、物料和设备编码关联 ERP、MES、WMS。建立统一排程零点，把交期和到料换成相对小时。
-2. 将现场记录映射为 `ProductionOrder`、`BomItem`、`InventoryItem` 和 `RoutingStep`，再组合成 `FactorySnapshot`。用 `run_data_health_check` 查看 `ERROR` 和 `WARNING`。
-3. 对可排订单运行 `run_kitting_analysis`。显式急单按传入顺序先分配，其余按业务优先级、交期分配。现货不足时尝试分配在途；仍不足时记录严重短缺，最早开工时间取快照时域末端。加班可延长求解时域，因此现场需要单独确认严重缺料的阻断策略。
+**核对导入反馈。** 如把 CBL-02 的米数改成 0，导入提示包含订单表、第 3 行、订单编号以及字段。若库存表将 CORE-B 的单位从 m 改为 kg，导入提示会标出单位冲突。修正工作簿后重新上传，快照编号随实际数据变化。对比两种试排条件时，要使用同一快照。
 
-可重复执行的对照实验使用样例和模拟 HTTP 响应。
+## 金蝶 K/3 Cloud 的只读采集
+
+现有星空采集器通过应用授权登录，使用 `ExecuteBillQuery` 查询生产订单、BOM 和即时库存。请实施顾问在测试账套核对表单版本、字段权限、组织范围和计量单位。生产 ERP 数据仍需对照工艺、盘长、班次和物料口径整理，才能进入上述线缆工作簿。[采集器实现](../../src/aps_agent_foundry/connectors/kingdee_k3cloud.py) · [模拟 HTTP 测试](../../tests/test_kingdee_connector.py)
+
+| 表单 | 关键字段或映射 | 联调时验证 |
+| --- | --- | --- |
+| `PRD_MO` | `FBillNo` 与 `FEntryId` 拼成工单行主键，物料编号来自 `FMaterialId.FNumber` | 拿一张单头包含两条物料行的工单，逐行核对状态、剩余数与行标识 |
+| `PRD_MO` | `FQty - FStockInQuaAuxQty` 为待排量，非正剩余量退出待排范围。该小时制适配器要求整数排产单位 | 业务若用合格报工量而非入库量认定完工，应先明确取数口径。存在小数余量时须确认基础单位 |
+| `PRD_MO` | `FPlanFinishDate` 转为相对小时，早于零点保留负交期，缺失或无效时报错 | 确认计划完工与客户承诺交期是否相同，区分完工、放行、入库和交货 |
+| `ENG_BOM` | 从母件、子件编码及分子/分母映射单层用量 | 核对有效 BOM 版本、用量和单位。损耗、替代料及版本切换需另行确认 |
+| `STK_Inventory` | 按物料汇总 `FAvailableQty` | 核实仓库、预留、待检和呆滞品过滤范围。现场在途需另接采购确认 |
+
+采集器按 `StartRow`、`Limit` 翻页。小时模型默认使用采集时所在的 UTC+08:00 整点，也可在 `load_snapshot(planning_origin=...)` 指定带时区的历史零点以复演数据。无时区的 ERP 日期按 UTC+08:00 处理；仅日期的字段按当天 00:00 解释，精度须与订单负责人核实。编号中包含零点和内容摘要。现场要从 MES、工艺表或已授权接口补充产能与工艺路线。
+
+在仓库根目录运行取数与文件回归测试。
 
 ```bash
-uv run pytest -v tests/test_kingdee_connector.py tests/test_data_health_and_kitting.py
+uv run pytest -v tests/test_cable_files.py tests/test_kingdee_connector.py
 ```
 
-[快照协议](../../src/aps_agent_foundry/connectors/base.py) · [齐套实现](../../src/aps_agent_foundry/services/kitting.py)
+## 对照计划与源记录
 
-## 求解器计算什么
+按“快照 → 订单行 → 盘号 → 工序 → 机台”逐级定位。机台的占用区间含准备换型和加工，对照输出的实际加工开始分钟，可以检查占机时长和纯加工时长。准备时间、连续盘长、停机窗口与冻结时点共同限制可交付时间。
 
-每道工序绑定工艺指定的机台，耗时取 `ceil(数量 / 每小时产能)`，至少 1 小时。首工序起点受齐套时点约束，后续工序必须等待前序完工。求解器在检修机台上放入固定时间块，对同机全部区间施加 `NoOverlap`。工序可在前一个区间的结束时刻立即开始。
-
-| 条件或目标 | 实现细节 |
-| --- | --- |
-| 已冻结的任务 | 调用方传入 `FrozenTaskLock`，起止时间固定，指定机台和时长要与工艺一致 |
-| 开启加班 | 求解时域延长 12 小时，班次、人员和加班成本需要单独建模 |
-| `due_date_first` | 最小化加权延期小时总和加完工跨度。显式急单、基础优先级 ≥ 2、普通单的延期权重依次为 100、30、10 |
-| `makespan_first` | 最小化 100 倍完工跨度加加权延期 |
-| `stability_first` | 综合 10 倍加权延期、完工跨度与各工序开工时点之和。与上一版的移动订单数另行比较 |
-
-`OPTIMAL` 和 `FEASIBLE` 均有解，前者证明了当前目标下的最优性。`INFEASIBLE` 表明当前模型无可行解，`UNKNOWN` 表明尚无结论，`MODEL_INVALID` 要排查模型或输入（例如冻结时长与工艺冲突）。独立校验返回 `passed` 与 `violations`。[求解器](../../src/aps_agent_foundry/solver/ortools_aps.py) · [独立校验](../../src/aps_agent_foundry/solver/validator.py) · [回归测试](../../tests/test_ortools_solver.py)
-
-## 通过 MCP 共享能力
-
-MCP 服务默认读取样例快照，提供四个只读工具。`aps_get_data_health_report` 输出体检报告，`aps_check_material_kitting` 输出齐套结果，`aps_solve_production_schedule` 生成计划，`aps_compare_two_scenarios` 比较基线和备选方案。其移动订单数统计订单首末时点变化，单独某道中间工序的移动可能不计入。
-
-```bash
-uv run aps-mcp --help
-uv run aps-mcp --transport stdio
-```
-
-第二条命令启动等待客户端输入的服务，终端中可用 Ctrl+C 停止。本地跨进程演示由示例 04 自行启动服务。若部署 HTTP 服务，还需配置网络与访问控制。Agent / MCP 求解工具提供急单、检修、加班和目标选择参数；冻结任务由 Python 求解入口传入。[服务实现](../../src/aps_agent_foundry/mcp_server/erp_mes_mcp.py) · [客户端示例](../../examples/04_mcp_client_demo.py)
-
-## 联调记录示例：同一张单，四次核对
-
-以样例的 `MO20261202` 为参照，以下顺序也适用于测试账套。实际企业数据需要统一单位、快照零点和工单行键，才能放入同一张表。
-
-| 核对位置 | 样例里应看到什么 | 现场出现偏差时先查什么 |
-| --- | --- | --- |
-| 订单 | `P-202`，300 件，交期第 11 小时 | 下达数还是剩余数、订单头还是单据行、交期取自哪一次变更 |
-| BOM 与库存 | 单耗 1 枚芯片，现货 100 枚，在途 500 枚 | BOM 版本、库存单位、可用仓、质检冻结、采购到货的可信度 |
-| 物料齐套报告 | 差 200 枚，预计第 4 小时放行 | 在途是否重复计入、其他订单是否先占料、分配顺序是否一致 |
-| 工艺与计划 | CNC → 装配，各占 3 小时 | 机台编码、产能的件/小时单位、工序是否可拆分或并行 |
-
-如果工单进入快照却未出现在排产明细中，先查看体检报告的 `blocked_order_ids` 和 `issues`。如果已经排出但比预计更晚，再查齐套下界和机台占用。这样能区分数据映射、资料缺失和资源竞争三种原因。[样例数据](../../data/sample_factory/) · [逐工序实验](../02-tutorials/rescheduling-lab.md)
+业务验收时同时核对工序明细、缺料清单、每张单的完工时点与延期。对已存在延期的订单，继续记录计划员是否接受这版，后续用实际报工验证。真实生产环境中的上游拉取时差、快照新鲜度、仓库分配口径、型式试验和批次放行应由现场确认。[求解与独立校验](../../src/aps_agent_foundry/solver/) · [企业试点核查表](../00-discovery/field-checklists.md)

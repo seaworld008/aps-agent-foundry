@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>线缆试排工作台 · APS Agent Foundry</title>
+  <link rel="stylesheet" href="/planner.css"><script src="/planner.js" defer></script>
+</head>
+<body>
+  <header class="mast"><div class="shell mast-inner">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>APS Agent Foundry</div>
+    <span class="local"><i></i> 本机试排</span>
+  </div></header>
+  <main class="shell">
+    <section class="intro">
+      <div><h1>线缆试排工作台</h1><p id="snapshot-label" class="muted">正在读取排产快照…</p></div>
+      <div class="actions">
+        <a href="/api/template.xlsx" download="cable-input.xlsx">Excel 模板</a>
+        <a href="/api/template.zip" download="cable-input.zip">CSV 模板包</a>
+        <button id="choose" class="secondary">导入排产数据</button>
+        <input id="file" type="file" accept=".xlsx,.zip" hidden>
+      </div>
+    </section>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <section class="summary" aria-label="当前方案指标">
+      <div><span>可排工单</span><strong id="count">—</strong></div>
+      <div><span>最后完工时刻</span><strong id="finish">—</strong></div>
+      <div><span>延期工单</span><strong id="late">—</strong></div>
+      <div><span>物料及资料阻塞</span><strong id="blocked-count">—</strong></div>
+    </section>
+    <div class="layout">
+      <section class="panel schedule">
+        <div class="section-head"><div><h2>机台排程</h2><p id="version" class="muted">等待草案</p></div>
+          <div class="switch" aria-label="显示方案"><button id="show-base" aria-pressed="true" disabled>基线</button><button id="show-alt" aria-pressed="false" disabled>重排</button></div>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="timeline-scroll"><div id="timeline"></div></div>
+        <div id="impact" hidden><h3>重排影响</h3><p id="impact-text"></p><div id="evidence"></div></div>
+        <div class="chart-foot"><small>横轴为相对排产零点的分钟数。点击色块查看工序。</small>
+          <small id="task-detail" aria-live="polite"></small></div>
+      </section>
+      <section class="panel controls">
+        <h2>重排条件</h2>
+        <form id="scenario">
+          <fieldset><legend>优先工单</legend><div id="urgents" class="urgents"></div></fieldset>
+          <div class="between"><h3>机台停机窗口</h3><button type="button" id="add-window" class="text-btn">＋ 添加</button></div>
+          <p id="window-tip" class="muted">按排产零点后的分钟数填写。</p>
+          <div id="windows"></div>
+          <details id="agent-controls"><summary>从自然语言提取条件</summary>
+            <label for="note">计划员指令</label><textarea id="note" maxlength="1000" rows="3" placeholder="护套线检修，优先处理指定工单…"></textarea>
+            <label class="checkline"><input id="consent" type="checkbox"> 允许将本条指令发送至配置的模型端点。请勿填写客户身份或敏感信息。</label>
+            <button id="translate" type="button" class="secondary">提取到表单</button>
+          </details>
+          <button type="submit" id="solve" class="primary">按以上条件重排</button>
+        </form>
+      </section>
+    </div>
+    <section class="panel data">
+      <div class="between"><div class="tabs" aria-label="排产明细">
+        <button class="tab" data-tab="orders" aria-pressed="true">交期对比</button>
+        <button class="tab" data-tab="tasks" aria-pressed="false">工序明细</button>
+        <button class="tab" data-tab="blocks" aria-pressed="false">阻塞清单</button>
+        <button class="tab" data-tab="stock" aria-pressed="false">库存与到料</button></div>
+        <button class="secondary" id="download" disabled>导出当前表 CSV</button>
+      </div>
+      <p class="muted" id="table-caption"></p><div class="table-scroll"><table id="grid"></table></div>
+    </section>
+  </main>
+</body></html>

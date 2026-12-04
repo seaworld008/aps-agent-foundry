@@ -1,29 +1,25 @@
-# 文档中心
+# 文档中心 · 跟一盘线缆读源码
 
 [仓库首页](../README.md) / 文档中心
 
-第一次打开仓库，可以先跑[离线示例](../examples/01_offline_solver_demo.py)，再带着一个问题来读。下面各章可以独立使用。
+`CBL-02` 是一盘 200 米的急单，承诺交期为上午 11:30。要解释它为什么迟交，先找数据，再找机台上的时间块。
 
-## 阅读路径
-
-| 主题 | 要回答的问题 | 配套材料 |
+| 追踪步骤 | 在样例中寻找 | 进入实现 |
 | --- | --- | --- |
-| [现场访谈与试点定界](00-discovery/enterprise-interview-and-scoping-handbook.md) | 企业需要订单优先级、班次计划，还是设备级排程？ | [业务与 IT 核查表](00-discovery/field-checklists.md) |
-| [系统蓝图](01-architecture/kingdee-aps-blueprint.md) | 从现场数据到计划员批准，哪些环节已经实现？ | [架构决策记录](adr/README.md) |
-| [Agents SDK 教程](02-tutorials/openai-agents-sdk-zero-to-one.md) | 一句“插入急单”如何转成工具参数？ | [四个 Python 示例](../examples/) |
-| [单因素重排实验](02-tutorials/rescheduling-lab.md) | 检修、冻结、提高优先级，哪个条件改变了交期？ | [两版工序数据 CSV](assets/schedule-comparison.csv) |
-| [金蝶、MES 与求解器](03-integrations/kingdee-erp-mes-and-ortools.md) | 表单怎样映射到快照？哪些条件约束机台时间？ | [数据模型](../src/aps_agent_foundry/schemas.py) |
-| [工具与协议选型](04-ecosystem/mcp-tools-skills-decision-guide.md) | 同进程调用、跨客户端共享和文档检索各用什么？ | [MCP 服务](../src/aps_agent_foundry/mcp_server/erp_mes_mcp.py) |
-| [评测、护栏与追踪](04-ecosystem/evals-guardrails-observability.md) | 怎么判断一次重排值得采纳，错误来自哪一层？ | [场景与断言](../evals/README.md) |
-| [术语、官方资料与 30 天学习计划](05-learning-path/official-resources-and-30day-plan.md) | 每个阶段要阅读、运行和验证什么？ | [示例快照](../data/sample_factory/) |
+| 接单 | 数量 200 米，指定单盘 200 米，规格 `FLEX-B` | [七张原始 CSV](../data/sample_factory/cable/) → [导入与类型转换](../src/aps_agent_foundry/connectors/cable_files.py) |
+| 齐套 | 每米耗用 6 米线芯，600 米现货，另有 600 米确认 08:45 到货 | [物料核算](../src/aps_agent_foundry/services/kitting.py) |
+| 建模 | 每道工序的机台、线速、准备工时、班次与冻结 | [分钟级模型](../src/aps_agent_foundry/schemas.py) → [CP-SAT](../src/aps_agent_foundry/solver/ortools_aps.py) |
+| 复核 | 按工单、盘号和工序逐项核验机台、时长、时间窗和物料 | [独立校验器](../src/aps_agent_foundry/solver/validator.py) |
+| 解释与审阅 | 对比正常、提权、检修、检修并提权四个情景 | [对照实验](02-tutorials/rescheduling-lab.md) · [工作台操作](02-tutorials/planner-workbench.md) |
 
-## 带着一张订单读源码
+## 适合第一次动手的顺序
 
-以 `MO20261202` 为例。先检查每张订单需要什么，再检查模型允许它何时占用机台。
+1. 开[本地工作台](02-tutorials/planner-workbench.md)，在甘特图上找到 02 单第一盘的三道工序。
+2. 用[SDK 教程](02-tutorials/openai-agents-sdk-zero-to-one.md)把一句检修要求变成待确认条件。没有模型账号也可用表单与 MCP 客户端。
+3. 按[选型指南](04-ecosystem/mcp-tools-skills-decision-guide.md)比较进程内和 stdio 接口，再查看[回归样例](../evals/README.md)如何判定结果。
 
-1. 在[订单](../data/sample_factory/orders.json)找到产品 `P-202`、数量 300 和交期 11 h。在[物料表](../data/sample_factory/bom_and_inventory.json)查到每件需要一枚 `M-CHIP`，现货 100 枚，在途 500 枚。
-2. 跟进[齐套核算](../src/aps_agent_foundry/services/kitting.py)。这张单缺 200 枚芯片，`earliest_start_hour` 取到货时点 4 h。
-3. 对照[工艺表](../data/sample_factory/machines_and_routing.json)和[求解器](../src/aps_agent_foundry/solver/ortools_aps.py)。先 CNC，后装配，检修时段作为固定区间占用 CNC。
-4. 在[场景 03](../evals/scheduling_scenarios.json)找到 `order_min_start_hour`。打开[参数化测试](../tests/test_eval_scenarios.py)，看这条业务要求如何变成可重复执行的断言。
+## 从学习转入现场
 
-查找文件和职责用[仓库地图](REPO_MAP.md)。修改规则或接入新系统前，参阅[维护工作流](EVOLUTION.md)。
+与计划主管先做[首访](00-discovery/enterprise-interview-and-scoping-handbook.md)，与物控、工艺和 IT 填[核查表](00-discovery/field-checklists.md)，按[导入契约](03-integrations/kingdee-erp-mes-and-ortools.md)收集同一时点资料。试运行使用[评测与十次配对记录](04-ecosystem/evals-guardrails-observability.md)，技术评审使用[系统蓝图](01-architecture/kingdee-aps-blueprint.md)和[决策索引](adr/README.md)。
+
+[30 天学习与官方资料](05-learning-path/official-resources-and-30day-plan.md) · [源码与测试地图](REPO_MAP.md) · [维护工作流](EVOLUTION.md)

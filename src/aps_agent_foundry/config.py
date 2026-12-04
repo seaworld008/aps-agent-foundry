@@ -51,7 +51,10 @@ def build_model() -> str | OpenAIChatCompletionsModel:
 
 def get_default_data_dir() -> Path:
     """Return the path to bundled sanitized factory sample fixtures."""
-    return Path(__file__).resolve().parents[2] / "data" / "sample_factory"
+    source = Path(__file__).resolve().parents[2] / "data" / "sample_factory"
+    if source.is_dir():
+        return source
+    return Path(__file__).resolve().parent / "sample_data"
 
 
 def safe_json_kwargs() -> dict[str, Any]:

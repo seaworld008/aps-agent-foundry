@@ -1,84 +1,65 @@
-# 重排实验：把急单、检修和冻结拆开看
+# 实验：检修时优先保哪张线缆订单
 
-[文档中心](../README.md) / 排产实验
+[文档中心](../README.md) / 重排实验
 
-首页展示了两版排程。方案 B 同时改变好几个条件，仅看两张图无法知道延期是怎么产生的。本实验使用同一份脱敏快照，分别只改急单、只改检修、只改冻结，最后复现组合情景。依赖安装好后，全程可以离线运行。
+08:00，计划员拿到四张未交订单。护套线预计 09:30–11:00 停机，销售要优先保住 11:30 到期的 `CBL-02`。先用固定快照改变一个条件，再比较两者叠加后的结果。以下工单和设备定额均为模拟数据。
 
-## 先读懂一张单
+## 可重复的四组试算
 
-订单 `MO20261202` 要生产 300 件驱动模组，交期为排程零点后的第 11 小时。BOM 规定每件使用一枚芯片。仓库有现货 100 枚，在途 500 枚，预计第 4 小时到达。工艺指定 CNC 加工、装配测试各一道，产能均为每小时 100 件。[订单](../../data/sample_factory/orders.json) · [物料](../../data/sample_factory/bom_and_inventory.json) · [工艺](../../data/sample_factory/machines_and_routing.json)
-
-```mermaid
-flowchart LR
-    mat["第 4 小时：芯片齐套"] --> gate["CNC 可以开始加工"]
-    cnc["第 8 小时：检修结束"] --> gate
-    gate --> cut["CNC 加工 3 小时"]
-    cut --> assembly["装配 3 小时"]
-    assembly --> late["第 14 小时完工"]
-    classDef input fill:#e8f1f4,stroke:#547988,color:#183847
-    classDef work fill:#d7efea,stroke:#368378,color:#153e39
-    classDef result fill:#fbeddc,stroke:#ac7741,color:#573817
-    class mat,cnc input
-    class gate,cut,assembly work
-    class late result
-```
-
-图中数字取自组合情景的一次求解。横轴是相对排产零点的小时数，设备占用区间采用左闭右开表示。检修 `[4, 8)` 的机床可以从第 8 小时起承接下一道工序。复核时同时看该单的 CNC 和装配记录。[CSV 工序明细](../assets/schedule-comparison.csv)
-
-## 在同一快照上运行五种情景
-
-在仓库根目录执行 `uv sync --dev`。将下面的代码保存为临时 Python 文件，然后用 `uv run python 文件名.py` 运行。所有情景共用快照和体检结果，每次改变显式优先级后都重新做齐套分配。
+在仓库根目录执行 `uv sync --dev`。将以下代码保存为临时 Python 文件，用 `uv run python 文件名.py` 运行。数据库、模型凭据与浏览器都不是运行依赖。
 
 ```python
-from aps_agent_foundry.connectors.sample_factory import SampleFactoryConnector
-from aps_agent_foundry.schemas import FrozenTaskLock, SchedulingConstraints
-from aps_agent_foundry.services.data_health import run_data_health_check
-from aps_agent_foundry.services.kitting import run_kitting_analysis
-from aps_agent_foundry.solver.ortools_aps import solve_schedule
+from aps_agent_foundry.schemas import CableScenario
+from aps_agent_foundry.connectors.cable_files import load_cable_sample
+from aps_agent_foundry.services.cable_run import plan_summary, training_scenario
+from aps_agent_foundry.solver.ortools_aps import solve_cable_schedule
 
-snapshot = SampleFactoryConnector().load_snapshot()
-orders = run_data_health_check(snapshot).schedulable_order_ids
-rush = {"urgent_order_ids": ["MO20261202"]}
-maintenance = {"maintenance_machine": "M_CNC_1", "maint_start_hour": 4, "maint_end_hour": 8}
-lock = FrozenTaskLock(order_id="MO20261204", step_seq=1, machine_id="M_CNC_1",
-                      locked_start_hour=0, locked_end_hour=2)
+snapshot = load_cable_sample()
+combined = training_scenario()
 cases = {
-    "基线": {},
-    "仅急单": rush,
-    "仅检修": maintenance,
-    "仅冻结": {"frozen_tasks": [lock]},
-    "组合重排": {**rush, **maintenance, "frozen_tasks": [lock], "allow_overtime": True},
+    "基线": CableScenario(),
+    "仅提权": CableScenario(urgent_order_ids=combined.urgent_order_ids),
+    "仅检修": CableScenario(downtime=combined.downtime),
+    "检修并提权": combined,
 }
-for label, parameters in cases.items():
-    constraints = SchedulingConstraints(**parameters)
-    kitting = run_kitting_analysis(snapshot, orders, constraints.urgent_order_ids)
-    plan = solve_schedule(snapshot, kitting, constraints, orders)
-    if not plan.validation.passed:
-        print(label, plan.solver_status, plan.validation.violations)
-        continue
-    urgent = next(o for o in plan.order_summaries if o.order_id == "MO20261202")
-    print(label, plan.solver_status, plan.validation.passed, plan.makespan_hours,
-          plan.total_delayed_orders, plan.total_delay_hours, urgent.delay_hours)
+for label, scenario in cases.items():
+    plan = solve_cable_schedule(snapshot, scenario)
+    result = plan_summary(plan)
+    print(label, plan.solver_status, plan.validation.passed,
+          result["late_orders"], result["total_delay_min"])
+    print([(row.order_id, row.finish_min, row.delay_min) for row in plan.orders])
+    print([(row.order_id, row.material_code, row.shortage_qty) for row in plan.blocked])
 ```
 
-## 一次运行的记录
-
-五次均返回 `OPTIMAL` 并通过独立验证。每行与基线比较，组合行还启用了加班窗口。
-
-| 情景 | 最后完工（h） | 延期单数 | 合计延期（h） | 02 单延期（h） |
+| 情景 | CBL-02 延期 | CBL-01 延期 | CBL-03 延期 | 合计延期 |
 | --- | ---: | ---: | ---: | ---: |
-| 基线 | 18 | 0 | 0 | 0 |
-| 仅提高 02 单优先级 | 18 | 0 | 0 | 0 |
-| 仅 CNC 检修 | 24 | 3 | 11 | 3 |
-| 仅冻结 04 单首工序 | 20 | 2 | 4 | 0 |
-| 急单、检修、冻结及加班 | 26 | 3 | 14 | 3 |
+| 基线 | 0 分钟 | 53 分钟 | 0 分钟 | 53 分钟 |
+| 仅提权 | 0 分钟 | 53 分钟 | 0 分钟 | 53 分钟 |
+| 仅检修 | 205 分钟 | 113 分钟 | 115 分钟 | 433 分钟 |
+| 检修并提权 | 145 分钟 | 175 分钟 | 115 分钟 | 435 分钟 |
 
-基线中的 02 单已经按期，单独提权没有改善这些指标。仅检修就足以让它迟交 3 小时。冻结会约束其他工单对 CNC 的竞争，即使 02 单仍按期，车间总延期也会增加。合计延期是逐单延期小时之和，与最后一道工序何时结束分别统计。
+四版均有三张工单进入排程。`CBL-04` 缺 900 单位的 `CORE-C`，单列在阻塞表，未参与延期合计。汇报延期时应同时给出阻塞单数，否则容易把漏排误认为改善。
 
-## 如何继续研究
+## 顺着一盘成品追溯
 
-1. 只修改维护窗口的结束时刻，记录急单延期、全车间延期和总跨度。固定版号、目标配置和快照，保留每次实验参数。
-2. 保持同一组硬约束，仅切换 `due_date_first`、`makespan_first`。在结果相同时对照实际目标函数，解释两个目标是否恰好选择了相同指标。
-3. 将检修窗口改为 `[0, 65)` 并关闭加班，对照场景 07 检查 `solver_status`。无可行解时不要把默认的零跨度或零延期计入“改善”。
+`CBL-02` 订购 200 米，要求一盘交付。每米需要 6 米线芯。现货 600 米，加上 08:45 确认到货的 600 米才足够。成缆完成后才能上护套线，护套机的准备和连续挤出合计需要 62 分钟。这个样例设定各机台 12:00–12:30 停班。
 
-[目标函数和状态说明](../03-integrations/kingdee-erp-mes-and-ortools.md) · [独立校验与评测](../04-ecosystem/evals-guardrails-observability.md) · [场景断言](../../tests/test_eval_scenarios.py)
+```mermaid
+flowchart TD
+    order["CBL-02：一盘 200 米，11:30 到期"] --> supply["08:45 线芯到齐"]
+    supply --> twist["成缆：准备与连续加工"]
+    twist --> sheath["护套挤出：需要连续 62 分钟"]
+    stop["09:30–11:00 护套线检修"] --> sheath
+    shift["12:00–12:30 停班"] --> sheath
+    sheath --> qc["成品检验与收盘"]
+    qc --> due["比较完工与承诺时刻"]
+```
+
+对比“仅检修”和“检修并提权”，02 单少延期 60 分钟，01 单多延期 62 分钟。计划员可以据此与销售协商，或另建一个经确认的班次方案。这个差值只描述当前输入下两版可行计划的取舍。[工序 CSV](../assets/schedule-comparison.csv) · [机台甘特图](../assets/schedule-comparison.svg)
+
+## 在网页上验证几个边界
+
+1. 将整天的 `SHEATH-1` 设为不可用。查看状态与诊断，核对之前通过复核的草案仍可查看。
+2. 从模板中移除 `CORE-B` 的确认到料，重新导入。02 单应进入缺料清单。再延长机台班次，缺料原因依然存在。
+3. 将一张订单改成 450 米、每盘 200 米。整盘交付规则下应列出阻塞原因。现实中若客户接受尾盘，需先记录放行规则并扩展模型与测试。
+4. 保持 `CBL-01` 第一盘首工序冻结。比较两版时核对机台、起止时刻与班次，之后再看订单层摘要。[工作台操作](planner-workbench.md) · [回归场景](../../evals/README.md)
