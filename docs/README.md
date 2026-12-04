@@ -11,6 +11,7 @@
 | [现场访谈与试点定界](00-discovery/enterprise-interview-and-scoping-handbook.md) | 企业需要订单优先级、班次计划，还是设备级排程？ | [业务与 IT 核查表](00-discovery/field-checklists.md) |
 | [系统蓝图](01-architecture/kingdee-aps-blueprint.md) | 从现场数据到计划员批准，哪些环节已经实现？ | [架构决策记录](adr/README.md) |
 | [Agents SDK 教程](02-tutorials/openai-agents-sdk-zero-to-one.md) | 一句“插入急单”如何转成工具参数？ | [四个 Python 示例](../examples/) |
+| [单因素重排实验](02-tutorials/rescheduling-lab.md) | 检修、冻结、提高优先级，哪个条件改变了交期？ | [两版工序数据 CSV](assets/schedule-comparison.csv) |
 | [金蝶、MES 与求解器](03-integrations/kingdee-erp-mes-and-ortools.md) | 表单怎样映射到快照？哪些条件约束机台时间？ | [数据模型](../src/aps_agent_foundry/schemas.py) |
 | [工具与协议选型](04-ecosystem/mcp-tools-skills-decision-guide.md) | 同进程调用、跨客户端共享和文档检索各用什么？ | [MCP 服务](../src/aps_agent_foundry/mcp_server/erp_mes_mcp.py) |
 | [评测、护栏与追踪](04-ecosystem/evals-guardrails-observability.md) | 怎么判断一次重排值得采纳，错误来自哪一层？ | [场景与断言](../evals/README.md) |

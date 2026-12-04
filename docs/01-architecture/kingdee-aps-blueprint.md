@@ -7,15 +7,21 @@
 ## 一次重排经过哪些模块
 
 ```mermaid
-flowchart TD
-    S["样例工厂 JSON"] --> F["FactorySnapshot 工厂快照"]
-    K["金蝶只读采集器 + 补充工艺"] -.独立采集入口.-> F
-    F --> H["体检：筛选可排订单"]
-    H --> M["齐套：计算最早开工时间"]
-    M --> C["CP-SAT：安排设备与工序"]
-    P["计划员给出的急单、检修、冻结条件"] --> C
-    C --> V["独立校验：检查工序与资源约束"]
-    V --> D["草案：订单交期与机台明细"]
+flowchart TB
+    orders["订单 · 库存 · 工艺"] --> snap["工厂快照"]
+    ask["计划员提出要求"] --> agent["Agent 选择工具"]
+    snap --> checks["体检与物料齐套"]
+    agent -->|调用| checks
+    agent -->|急单与检修条件| solve["CP-SAT 计算工序排程"]
+    checks -->|可排订单与开工下界| solve
+    solve --> audit["独立校验"]
+    audit -->|状态与工序明细| report["计划员查看草案与延期"]
+    classDef data fill:#e8f1f4,stroke:#547988,color:#183847
+    classDef compute fill:#d7efea,stroke:#368378,color:#153e39
+    classDef human fill:#fbeddc,stroke:#ac7741,color:#573817
+    class orders,snap data
+    class checks,solve,audit compute
+    class ask,report human
 ```
 
 离线示例由 Python 顺序调用这些模块。对话示例由总控 Agent 调用体检、齐套和求解三个专员，再向计划员汇报。求解工具内部会重新读取样例并执行体检、齐套和校验。团队中还有一个可单独使用的规则翻译 Agent。[离线调用顺序](../../examples/01_offline_solver_demo.py) · [Agent 编排](../../src/aps_agent_foundry/agents/orchestrator.py) · [工具实现](../../src/aps_agent_foundry/agents/tools.py)
@@ -41,6 +47,18 @@ flowchart TD
 | 现场能否按这版派工 | `snapshot_id`、`plan_version`、审批、业务回执 | 核对所批版本、现场数据新鲜度和下发结果 |
 
 求解器生成 `DRAFT`。模型还定义了 `APPROVED`、`PUBLISHED`、`STALE` 和 `PARTIAL_FAILURE`。审批演示将中断交给计划员，并在批准后调用模拟工具。现场发布流程还要保存版本和批准身份，在提交前校验源单版本，逐项记录业务结果，部分失败时按回执对账。[方案与发布决策](../adr/ADR-004-plan-lifecycle-freeze-and-idempotent-publish.md)
+
+## 一个计划版本如何接受检查
+
+以示例 01 的重排为例，先按 `snapshot_id` 找到输入，再按 `plan_version` 找到草案。看单张订单时用 `order_summaries` 比较承诺和预计完工；研究设备占用时要展开 `gantt_tasks`。两张表的粒度不同：一张订单里可以有多道工序。
+
+| 计划员的问题 | 对照字段 | 在样例中如何判断 |
+| --- | --- | --- |
+| 可以把 02 单更早交给装配吗？ | `step_seq`、`machine_id`、`end_hour` | 装配必须等上一步 CNC 完工，同一时间还要有可用装配线 |
+| 为什么 04 单固定在第 0–2 小时？ | `frozen_tasks` 的订单、工序与锁定区间 | 示例显式传入该锁。现场需用已下发计划和报工生成锁定范围 |
+| 哪一版可以发给班组？ | `validation`、审批记录、版本新鲜度 | 样例可以证明已建模的约束通过复核；正式下发还需要发布服务记录审批与回执 |
+
+从入口逐步验证这三个判断，可对照[单因素重排实验](../02-tutorials/rescheduling-lab.md)。想知道为什么把验证器放在求解器之外，阅读[双引擎决策](../adr/ADR-001-dual-engine-llm-plus-ortools.md)。
 
 ## 从参考代码到车间试点
 
