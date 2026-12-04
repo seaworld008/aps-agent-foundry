@@ -1,0 +1,45 @@
+{
+  "bom": [
+    {
+      "product_code": "P-101",
+      "material_code": "M-COPPER",
+      "material_name": "高导铜线绕组",
+      "qty_per_unit": 1.0
+    },
+    {
+      "product_code": "P-202",
+      "material_code": "M-CHIP",
+      "material_name": "工业级控制芯片",
+      "qty_per_unit": 1.0
+    },
+    {
+      "product_code": "P-303",
+      "material_code": "M-ALLOY",
+      "material_name": "压铸铝合金毛坯",
+      "qty_per_unit": 2.0
+    }
+  ],
+  "inventory": [
+    {
+      "material_code": "M-COPPER",
+      "material_name": "高导铜线绕组",
+      "on_hand": 1200.0,
+      "incoming_qty": 0.0,
+      "arrival_hour": 0
+    },
+    {
+      "material_code": "M-CHIP",
+      "material_name": "工业级控制芯片",
+      "on_hand": 100.0,
+      "incoming_qty": 500.0,
+      "arrival_hour": 4
+    },
+    {
+      "material_code": "M-ALLOY",
+      "material_name": "压铸铝合金毛坯",
+      "on_hand": 500.0,
+      "incoming_qty": 0.0,
+      "arrival_hour": 0
+    }
+  ]
+}

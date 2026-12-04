@@ -1,0 +1,56 @@
+{
+  "snapshot_id": "SNAP_20261204_0900",
+  "source_system": "kingdee_k3cloud_sanitized_sample",
+  "orders": [
+    {
+      "order_id": "MO20261201",
+      "customer": "常规渠道备货",
+      "product_code": "P-101",
+      "product_name": "工业散热风扇",
+      "qty": 400,
+      "due_hour": 18,
+      "priority": 1,
+      "status": "released"
+    },
+    {
+      "order_id": "MO20261202",
+      "customer": "王总-战略大客户",
+      "product_code": "P-202",
+      "product_name": "伺服驱动模组",
+      "qty": 300,
+      "due_hour": 11,
+      "priority": 2,
+      "status": "released"
+    },
+    {
+      "order_id": "MO20261203",
+      "customer": "李总-外贸订单",
+      "product_code": "P-101",
+      "product_name": "工业散热风扇",
+      "qty": 500,
+      "due_hour": 16,
+      "priority": 1,
+      "status": "released"
+    },
+    {
+      "order_id": "MO20261204",
+      "customer": "华东汽车配套",
+      "product_code": "P-303",
+      "product_name": "精密减速机壳体",
+      "qty": 200,
+      "due_hour": 22,
+      "priority": 1,
+      "status": "started"
+    },
+    {
+      "order_id": "MO20261205",
+      "customer": "测试脏数据订单(待清洗)",
+      "product_code": "P-999",
+      "product_name": "未维护工艺新品",
+      "qty": 100,
+      "due_hour": 24,
+      "priority": 1,
+      "status": "released"
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+"""Google OR-Tools CP-SAT multi-stage job-shop scheduling solver."""
+
+from __future__ import annotations
+
+import math
+
+from ortools.sat.python import cp_model
+
+from aps_agent_foundry.schemas import (
+    FactorySnapshot,
+    KittingReport,
+    OrderScheduleSummary,
+    ScheduledTask,
+    SchedulePlan,
+    SchedulingConstraints,
+)
+from aps_agent_foundry.solver.validator import validate_schedule_plan
+
+
+def solve_schedule(
+    snapshot: FactorySnapshot,
+    kitting: KittingReport,
+    constraints: SchedulingConstraints | None = None,
+    schedulable_order_ids: list[str] | None = None,
+    time_limit_seconds: float = 5.0,
+) -> SchedulePlan:
+    """
+    Solve deterministic conflict-free multi-stage factory schedules using OR-Tools CP-SAT.
+
+    Enforces:
+    1. Material readiness (`step[0].start >= earliest_start_hour`)
+    2. Routing step precedence (`step[i].start >= step[i-1].end`)
+    3. Machine maintenance downtime fixed blocks
+    4. Zero machine overlap (`add_no_overlap`)
+    """
+    active_constraints = constraints or SchedulingConstraints()
+    routing_by_product: dict[str, list] = {}
+    for step in snapshot.routings:
+        routing_by_product.setdefault(step.product_code, []).append(step)
+    for steps in routing_by_product.values():
+        steps.sort(key=lambda s: s.step_seq)
+
+    allowed_ids = (
+        set(schedulable_order_ids)
+        if schedulable_order_ids is not None
+        else {r.order_id for r in kitting.results}
+    )
+    target_orders = [
+        o
+        for o in snapshot.orders
+        if o.order_id in allowed_ids and o.product_code in routing_by_product
+    ]
+
+    if not target_orders:
+        plan = SchedulePlan(
+            snapshot_id=snapshot.snapshot_id,
+            solver_status="OPTIMAL",
+            message="当前没有可排产的有效订单。",
+        )
+        plan.validation = validate_schedule_plan(
+            snapshot, kitting, active_constraints, plan, schedulable_order_ids=[]
+        )
+        return plan
+
+    horizon = snapshot.horizon_hours + (12 if active_constraints.allow_overtime else 0)
+    model = cp_model.CpModel()
+
+    machine_intervals: dict[str, list] = {}
+    task_vars: dict[tuple[str, int], tuple[object, object, object, object]] = {}
+    tardiness_terms = []
+    urgent_set = set(active_constraints.urgent_order_ids)
+
+    for order in target_orders:
+        steps = routing_by_product[order.product_code]
+        earliest_mat = kitting.get_earliest_start(order.order_id)
+        prev_end = None
+
+        for step in steps:
+            duration = max(1, math.ceil(order.qty / step.units_per_hour))
+            s_var = model.new_int_var(0, horizon, f"s_{order.order_id}_{step.step_seq}")
+            e_var = model.new_int_var(0, horizon, f"e_{order.order_id}_{step.step_seq}")
+            interval = model.new_interval_var(
+                s_var, duration, e_var, f"iv_{order.order_id}_{step.step_seq}"
+            )
+
+            if step.step_seq == steps[0].step_seq and earliest_mat > 0:
+                model.add(s_var >= earliest_mat)
+
+            if prev_end is not None:
+                model.add(s_var >= prev_end)
+            prev_end = e_var
+
+            machine_intervals.setdefault(step.machine_id, []).append(interval)
+            task_vars[(order.order_id, step.step_seq)] = (step, s_var, e_var, duration)
+
+        tardiness = model.new_int_var(0, horizon, f"tardiness_{order.order_id}")
+        model.add_max_equality(tardiness, [0, prev_end - order.due_hour])
+        is_urgent = order.order_id in urgent_set or order.priority >= 2
+        weight = 100 if order.order_id in urgent_set else (30 if is_urgent else 10)
+        tardiness_terms.append(tardiness * weight)
+
+    maint_machine = active_constraints.maintenance_machine.strip()
+    if maint_machine and active_constraints.maint_end_hour > active_constraints.maint_start_hour:
+        m_start = active_constraints.maint_start_hour
+        m_end = min(active_constraints.maint_end_hour, horizon)
+        if m_end > m_start:
+            maint_block = model.new_fixed_size_interval_var(
+                m_start, m_end - m_start, f"maint_{maint_machine}"
+            )
+            machine_intervals.setdefault(maint_machine, []).append(maint_block)
+
+    for intervals in machine_intervals.values():
+        model.add_no_overlap(intervals)
+
+    makespan = model.new_int_var(0, horizon, "makespan")
+    all_ends = [entry[2] for entry in task_vars.values()]
+    model.add_max_equality(makespan, all_ends)
+    model.minimize(sum(tardiness_terms) + makespan)
+
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = time_limit_seconds
+    status = solver.solve(model)
+
+    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        infeasible_plan = SchedulePlan(
+            snapshot_id=snapshot.snapshot_id,
+            solver_status="INFEASIBLE",
+            message=(
+                "当前硬约束无可行解（例如停机窗口过长或产能窗口不足），"
+                "请缩短检修时长或开启加班窗口后重试。"
+            ),
+        )
+        infeasible_plan.validation = validate_schedule_plan(
+            snapshot,
+            kitting,
+            active_constraints,
+            infeasible_plan,
+            schedulable_order_ids=[o.order_id for o in target_orders],
+        )
+        return infeasible_plan
+
+    gantt_tasks: list[ScheduledTask] = []
+    order_summaries: list[OrderScheduleSummary] = []
+
+    for order in target_orders:
+        steps = routing_by_product[order.product_code]
+        order_starts: list[int] = []
+        order_ends: list[int] = []
+
+        for step in steps:
+            _, s_var, e_var, duration = task_vars[(order.order_id, step.step_seq)]
+            s_val = int(solver.value(s_var))
+            e_val = int(solver.value(e_var))
+            order_starts.append(s_val)
+            order_ends.append(e_val)
+            gantt_tasks.append(
+                ScheduledTask(
+                    order_id=order.order_id,
+                    step_seq=step.step_seq,
+                    process_name=step.process_name,
+                    machine_id=step.machine_id,
+                    start_hour=s_val,
+                    end_hour=e_val,
+                    duration_hours=duration,
+                )
+            )
+
+        finish_h = max(order_ends)
+        delay_h = max(0, finish_h - order.due_hour)
+        order_summaries.append(
+            OrderScheduleSummary(
+                order_id=order.order_id,
+                customer=order.customer,
+                product_code=order.product_code,
+                due_hour=order.due_hour,
+                earliest_start_hour=kitting.get_earliest_start(order.order_id),
+                scheduled_start_hour=min(order_starts),
+                scheduled_finish_hour=finish_h,
+                delay_hours=delay_h,
+                is_urgent=(order.order_id in urgent_set or order.priority >= 2),
+            )
+        )
+
+    gantt_tasks.sort(key=lambda t: (t.start_hour, t.machine_id, t.order_id, t.step_seq))
+    solver_label = "OPTIMAL" if status == cp_model.OPTIMAL else "FEASIBLE"
+    delayed_orders = sum(1 for s in order_summaries if s.delay_hours > 0)
+    total_delay = sum(s.delay_hours for s in order_summaries)
+
+    plan = SchedulePlan(
+        snapshot_id=snapshot.snapshot_id,
+        solver_status=solver_label,
+        makespan_hours=int(solver.value(makespan)),
+        total_delayed_orders=delayed_orders,
+        total_delay_hours=total_delay,
+        order_summaries=order_summaries,
+        gantt_tasks=gantt_tasks,
+        message=(
+            f"OR-Tools 求解完成 ({solver_label})：共排产 {len(order_summaries)} 张订单，"
+            f"总完工跨度 {int(solver.value(makespan))} 小时，延期订单 {delayed_orders} 张。"
+        ),
+    )
+    plan.validation = validate_schedule_plan(
+        snapshot,
+        kitting,
+        active_constraints,
+        plan,
+        schedulable_order_ids=[o.order_id for o in target_orders],
+    )
+    return plan
