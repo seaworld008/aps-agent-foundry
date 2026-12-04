@@ -58,7 +58,9 @@ uv run python examples/01_offline_solver_demo.py
 
 ## 系统架构：谁理解要求，谁计算，谁复核
 
-![架构图。计划员通过 Agent 选择工具，体检与齐套从工厂快照取得可排订单和开工下界，CP-SAT 生成排程，验证器独立复核。](docs/assets/scheduling-architecture.svg)
+<p align="center">
+  <a href="docs/assets/scheduling-architecture.svg"><img src="docs/assets/scheduling-architecture.svg" alt="架构图。计划员通过 Agent 选择工具，体检与齐套从工厂快照取得可排订单和开工下界，CP-SAT 生成排程，验证器独立复核。"></a>
+</p>
 
 这套设计让读者可以从三个层次独立入手。
 

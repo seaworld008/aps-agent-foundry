@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Centered the system architecture diagram in the README.
+
 - Added a scalable SVG version of the README schedule comparison and its matching CSV of operations and downtime.
 - Expanded the README into an illustrated introduction for learners, planners and engineers. Added architecture, scheduling and approval diagrams, a reproducible five-scenario lab, and worked examples in the field and engineering guides.
 
