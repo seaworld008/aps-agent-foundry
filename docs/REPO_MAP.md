@@ -20,7 +20,8 @@
 ## 数据、示例与插图
 
 - **快照输入**　[订单与排程零点标识](../data/sample_factory/orders.json)、[BOM 与库存](../data/sample_factory/bom_and_inventory.json)、[机台与工艺路线](../data/sample_factory/machines_and_routing.json)。
-- **离线入口**　[示例 01](../examples/01_offline_solver_demo.py)运行基线和重排，检查两版复核结果。[首页甘特图](assets/schedule-comparison.png)取自该示例的一次运行，输入或情景变化后按实际工序结果更新。
+- **离线入口**　[示例 01](../examples/01_offline_solver_demo.py)运行基线和重排，检查两版复核结果。
+- **排产对照图**　[SVG 矢量图](assets/schedule-comparison.svg)、[CSV 工序与检修明细](assets/schedule-comparison.csv)和 [PNG 图](assets/schedule-comparison.png)对应同一次运行。CSV 的开始与结束均为相对排产零点的小时数，区间含开始、不含结束。
 - **模型入口**　[示例 02 · 两轮对话](../examples/02_mini_aps_agent.py)、[示例 03 · 人工审批](../examples/03_hitl_approval_flow.py)、[示例 04 · MCP 客户端](../examples/04_mcp_client_demo.py)。
 
 ## 文档目录

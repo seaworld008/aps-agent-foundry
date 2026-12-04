@@ -32,6 +32,8 @@ REQUIRED_FILES = [
     "docs/REPO_MAP.md",
     "docs/EVOLUTION.md",
     "docs/assets/schedule-comparison.png",
+    "docs/assets/schedule-comparison.svg",
+    "docs/assets/schedule-comparison.csv",
     "docs/00-discovery/enterprise-interview-and-scoping-handbook.md",
     "docs/00-discovery/field-checklists.md",
     "docs/01-architecture/kingdee-aps-blueprint.md",

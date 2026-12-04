@@ -6,7 +6,9 @@
 
 [文档中心](docs/README.md) · [源码地图](docs/REPO_MAP.md) · [评测场景](evals/README.md) · [贡献指南](CONTRIBUTING.md)
 
-![同一快照的两版机台甘特图。基线 18 小时完工，重排 26 小时完工。CNC 在第 4 至 8 小时停机。](docs/assets/schedule-comparison.png)
+![同一快照的两版机台甘特图。基线 18 小时完工，重排 26 小时完工。CNC 在第 4 至 8 小时停机。](docs/assets/schedule-comparison.svg)
+
+[查看 SVG 矢量原图](docs/assets/schedule-comparison.svg) · [查看 CSV 工序与检修明细](docs/assets/schedule-comparison.csv)
 
 ## 跑出第一份排产表
 
