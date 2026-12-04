@@ -16,6 +16,26 @@ from aps_agent_foundry.schemas import (
 )
 from aps_agent_foundry.solver.validator import validate_schedule_plan
 
+_CP_STATUS_MAP: dict[int, str] = {
+    cp_model.OPTIMAL: "OPTIMAL",
+    cp_model.FEASIBLE: "FEASIBLE",
+    cp_model.INFEASIBLE: "INFEASIBLE",
+    cp_model.UNKNOWN: "UNKNOWN",
+    cp_model.MODEL_INVALID: "MODEL_INVALID",
+}
+
+_STATUS_DESCRIPTIONS: dict[str, str] = {
+    "INFEASIBLE": (
+        "当前硬约束无可行解（例如停机窗口过长或冻结任务与急单交期冲突），"
+        "请缩短检修时长、开启加班窗口或经业务批准后解除冻结重试。"
+    ),
+    "UNKNOWN": (
+        "求解器在限定时间内尚未完成判定（UNKNOWN），请勿误判为工厂无解，"
+        "可尝试延长求解限时或适当缩小时间窗口。"
+    ),
+    "MODEL_INVALID": "排产求解模型构造存在非法参数或时间边界冲突（MODEL_INVALID）。",
+}
+
 
 def solve_schedule(
     snapshot: FactorySnapshot,
@@ -23,6 +43,7 @@ def solve_schedule(
     constraints: SchedulingConstraints | None = None,
     schedulable_order_ids: list[str] | None = None,
     time_limit_seconds: float = 5.0,
+    plan_version: str = "v1",
 ) -> SchedulePlan:
     """
     Solve deterministic conflict-free multi-stage factory schedules using OR-Tools CP-SAT.
@@ -30,8 +51,9 @@ def solve_schedule(
     Enforces:
     1. Material readiness (`step[0].start >= earliest_start_hour`)
     2. Routing step precedence (`step[i].start >= step[i-1].end`)
-    3. Machine maintenance downtime fixed blocks
-    4. Zero machine overlap (`add_no_overlap`)
+    3. Frozen task locks (`R-FREEZE-001`: started/frozen tasks stay fixed)
+    4. Machine maintenance downtime fixed blocks
+    5. Zero machine overlap (`add_no_overlap`)
     """
     active_constraints = constraints or SchedulingConstraints()
     routing_by_product: dict[str, list] = {}
@@ -54,6 +76,9 @@ def solve_schedule(
     if not target_orders:
         plan = SchedulePlan(
             snapshot_id=snapshot.snapshot_id,
+            plan_version=plan_version,
+            objective_profile_id=active_constraints.objective_profile_id,
+            lifecycle_state="DRAFT",
             solver_status="OPTIMAL",
             message="当前没有可排产的有效订单。",
         )
@@ -66,7 +91,7 @@ def solve_schedule(
     model = cp_model.CpModel()
 
     machine_intervals: dict[str, list] = {}
-    task_vars: dict[tuple[str, int], tuple[object, object, object, object]] = {}
+    task_vars: dict[tuple[str, int], tuple[object, object, object, int]] = {}
     tardiness_terms = []
     urgent_set = set(active_constraints.urgent_order_ids)
 
@@ -99,6 +124,52 @@ def solve_schedule(
         weight = 100 if order.order_id in urgent_set else (30 if is_urgent else 10)
         tardiness_terms.append(tardiness * weight)
 
+    # Enforce R-FREEZE-001 frozen task immutability constraints
+    for lock in active_constraints.frozen_tasks:
+        key = (lock.order_id, lock.step_seq)
+        if key not in task_vars:
+            invalid_plan = SchedulePlan(
+                snapshot_id=snapshot.snapshot_id,
+                plan_version=plan_version,
+                objective_profile_id=active_constraints.objective_profile_id,
+                lifecycle_state="DRAFT",
+                solver_status="MODEL_INVALID",
+                message=f"冻结锁 R-FREEZE-001 引用了不在可排范围内的任务: {key}",
+            )
+            invalid_plan.validation = validate_schedule_plan(
+                snapshot,
+                kitting,
+                active_constraints,
+                invalid_plan,
+                schedulable_order_ids=[o.order_id for o in target_orders],
+            )
+            return invalid_plan
+        step, s_var, e_var, duration = task_vars[key]
+        if step.machine_id != lock.machine_id or (
+            lock.locked_end_hour - lock.locked_start_hour != duration
+        ):
+            invalid_plan = SchedulePlan(
+                snapshot_id=snapshot.snapshot_id,
+                plan_version=plan_version,
+                objective_profile_id=active_constraints.objective_profile_id,
+                lifecycle_state="DRAFT",
+                solver_status="MODEL_INVALID",
+                message=(
+                    f"冻结锁 {lock.order_id} 工序 {lock.step_seq} 与工艺机台或标准工时"
+                    f"({step.machine_id}, {duration}h)不一致。"
+                ),
+            )
+            invalid_plan.validation = validate_schedule_plan(
+                snapshot,
+                kitting,
+                active_constraints,
+                invalid_plan,
+                schedulable_order_ids=[o.order_id for o in target_orders],
+            )
+            return invalid_plan
+        model.add(s_var == lock.locked_start_hour)
+        model.add(e_var == lock.locked_end_hour)
+
     maint_machine = active_constraints.maintenance_machine.strip()
     if maint_machine and active_constraints.maint_end_hour > active_constraints.maint_start_hour:
         m_start = active_constraints.maint_start_hour
@@ -115,29 +186,38 @@ def solve_schedule(
     makespan = model.new_int_var(0, horizon, "makespan")
     all_ends = [entry[2] for entry in task_vars.values()]
     model.add_max_equality(makespan, all_ends)
-    model.minimize(sum(tardiness_terms) + makespan)
+
+    profile = active_constraints.objective_profile_id
+    if profile == "makespan_first":
+        model.minimize(makespan * 100 + sum(tardiness_terms))
+    elif profile == "stability_first":
+        start_sum = sum(entry[1] for entry in task_vars.values())
+        model.minimize(sum(tardiness_terms) * 10 + makespan + start_sum)
+    else:
+        model.minimize(sum(tardiness_terms) + makespan)
 
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = time_limit_seconds
-    status = solver.solve(model)
+    raw_status = solver.solve(model)
+    solver_label = _CP_STATUS_MAP.get(raw_status, "UNKNOWN")
 
-    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        infeasible_plan = SchedulePlan(
+    if raw_status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        non_solved_plan = SchedulePlan(
             snapshot_id=snapshot.snapshot_id,
-            solver_status="INFEASIBLE",
-            message=(
-                "当前硬约束无可行解（例如停机窗口过长或产能窗口不足），"
-                "请缩短检修时长或开启加班窗口后重试。"
-            ),
+            plan_version=plan_version,
+            objective_profile_id=profile,
+            lifecycle_state="DRAFT",
+            solver_status=solver_label,  # type: ignore[arg-type]
+            message=_STATUS_DESCRIPTIONS.get(solver_label, "求解未成功。"),
         )
-        infeasible_plan.validation = validate_schedule_plan(
+        non_solved_plan.validation = validate_schedule_plan(
             snapshot,
             kitting,
             active_constraints,
-            infeasible_plan,
+            non_solved_plan,
             schedulable_order_ids=[o.order_id for o in target_orders],
         )
-        return infeasible_plan
+        return non_solved_plan
 
     gantt_tasks: list[ScheduledTask] = []
     order_summaries: list[OrderScheduleSummary] = []
@@ -182,20 +262,22 @@ def solve_schedule(
         )
 
     gantt_tasks.sort(key=lambda t: (t.start_hour, t.machine_id, t.order_id, t.step_seq))
-    solver_label = "OPTIMAL" if status == cp_model.OPTIMAL else "FEASIBLE"
     delayed_orders = sum(1 for s in order_summaries if s.delay_hours > 0)
     total_delay = sum(s.delay_hours for s in order_summaries)
 
     plan = SchedulePlan(
         snapshot_id=snapshot.snapshot_id,
-        solver_status=solver_label,
+        plan_version=plan_version,
+        objective_profile_id=profile,
+        lifecycle_state="DRAFT",
+        solver_status=solver_label,  # type: ignore[arg-type]
         makespan_hours=int(solver.value(makespan)),
         total_delayed_orders=delayed_orders,
         total_delay_hours=total_delay,
         order_summaries=order_summaries,
         gantt_tasks=gantt_tasks,
         message=(
-            f"OR-Tools 求解完成 ({solver_label})：共排产 {len(order_summaries)} 张订单，"
+            f"OR-Tools 求解完成 ({solver_label}, 目标={profile})：共排产 {len(order_summaries)} 张订单，"
             f"总完工跨度 {int(solver.value(makespan))} 小时，延期订单 {delayed_orders} 张。"
         ),
     )

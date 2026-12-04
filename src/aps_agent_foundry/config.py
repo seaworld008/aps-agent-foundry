@@ -32,7 +32,7 @@ def build_model() -> str | OpenAIChatCompletionsModel:
     - If `LLM_BASE_URL` and `LLM_API_KEY` are configured (e.g., DeepSeek, Qwen, local vLLM),
       returns `OpenAIChatCompletionsModel` and disables OpenAI trace upload when `OPENAI_API_KEY`
       is absent.
-    - Otherwise returns the configured OpenAI model name (`APS_MODEL`, default `gpt-4o-mini`).
+    - Otherwise returns the configured OpenAI model name (`APS_MODEL`, default `gpt-6.2-sol`).
     """
     load_project_env()
     base_url = os.environ.get("LLM_BASE_URL", "").strip()
@@ -46,7 +46,7 @@ def build_model() -> str | OpenAIChatCompletionsModel:
         model_name = os.environ.get("LLM_MODEL", "deepseek-chat").strip() or "deepseek-chat"
         return OpenAIChatCompletionsModel(model=model_name, openai_client=client)
 
-    return os.environ.get("APS_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
+    return os.environ.get("APS_MODEL", "gpt-6.2-sol").strip() or "gpt-6.2-sol"
 
 
 def get_default_data_dir() -> Path:

@@ -104,6 +104,16 @@ class KittingReport(BaseModel):
         return 0
 
 
+class FrozenTaskLock(BaseModel):
+    """Frozen task lock (`R-FREEZE-001`) preventing rescheduling from moving started/frozen work."""
+
+    order_id: str = Field(description="已开工或处于冻结期内的生产订单编号")
+    step_seq: int = Field(ge=1, description="被锁定的工序号")
+    machine_id: str = Field(description="锁定的设备编号")
+    locked_start_hour: int = Field(ge=0, description="锁定开工小时")
+    locked_end_hour: int = Field(gt=0, description="锁定完工小时")
+
+
 class SchedulingConstraints(BaseModel):
     """Structured constraints extracted by LLM or passed directly into OR-Tools solver."""
 
@@ -128,6 +138,14 @@ class SchedulingConstraints(BaseModel):
     allow_overtime: bool = Field(
         default=False,
         description="是否允许通过加班延长排程时间窗口（开启后可适当降低非急单延误风险）",
+    )
+    objective_profile_id: Literal["due_date_first", "makespan_first", "stability_first"] = Field(
+        default="due_date_first",
+        description="经业务确认的固定优化目标配置编号（禁止模型临时自定义任意权重）",
+    )
+    frozen_tasks: list[FrozenTaskLock] = Field(
+        default_factory=list,
+        description="重排冻结任务锁列表（R-FREEZE-001）：已开工或冻结期内工序严禁变动",
     )
     planner_note: str = Field(
         default="",
@@ -169,10 +187,15 @@ class ScheduleValidationResult(BaseModel):
 
 
 class SchedulePlan(BaseModel):
-    """Complete solver output and independent validation status."""
+    """Complete solver output, lifecycle state, and independent validation status."""
 
     snapshot_id: str
-    solver_status: Literal["OPTIMAL", "FEASIBLE", "INFEASIBLE"]
+    plan_version: str = "v1"
+    objective_profile_id: str = "due_date_first"
+    lifecycle_state: Literal["DRAFT", "APPROVED", "PUBLISHED", "STALE", "PARTIAL_FAILURE"] = (
+        "DRAFT"
+    )
+    solver_status: Literal["OPTIMAL", "FEASIBLE", "INFEASIBLE", "UNKNOWN", "MODEL_INVALID"]
     makespan_hours: int = 0
     total_delayed_orders: int = 0
     total_delay_hours: int = 0
@@ -182,3 +205,15 @@ class SchedulePlan(BaseModel):
         default_factory=lambda: ScheduleValidationResult(passed=False, violations=["Not validated"])
     )
     message: str = ""
+
+
+class PublishReceipt(BaseModel):
+    """Idempotent publish receipt recording approved ERP write-back results."""
+
+    idempotency_key: str
+    snapshot_id: str
+    plan_version: str
+    order_id: str
+    deduplicated: bool = False
+    status: Literal["SUCCESS", "SKIPPED_DUPLICATE", "FAILED"]
+    note: str = ""

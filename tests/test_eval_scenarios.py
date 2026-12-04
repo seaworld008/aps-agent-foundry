@@ -61,6 +61,13 @@ def test_eval_scenario(scenario: dict[str, Any]) -> None:
             assert by_order[oid].scheduled_start_hour >= min_start
         for oid, max_delay in expected.get("max_order_delay", {}).items():
             assert by_order[oid].delay_hours <= max_delay
+
+        task_map = {(t.order_id, t.step_seq): t for t in plan.gantt_tasks}
+        for check in expected.get("frozen_task_checks", []):
+            task = task_map[(check["order_id"], check["step_seq"])]
+            assert task.machine_id == check["machine_id"]
+            assert task.start_hour == check["start_hour"]
+            assert task.end_hour == check["end_hour"]
         return
 
     pytest.fail(f"Unknown eval scenario kind: {kind}")

@@ -30,6 +30,7 @@ REQUIRED_FILES = [
     ".github/PULL_REQUEST_TEMPLATE.md",
     "docs/REPO_MAP.md",
     "docs/EVOLUTION.md",
+    "docs/00-discovery/enterprise-interview-and-scoping-handbook.md",
     "docs/01-architecture/kingdee-aps-blueprint.md",
     "docs/02-tutorials/openai-agents-sdk-zero-to-one.md",
     "docs/03-integrations/kingdee-erp-mes-and-ortools.md",
@@ -39,6 +40,7 @@ REQUIRED_FILES = [
     "docs/adr/ADR-001-dual-engine-llm-plus-ortools.md",
     "docs/adr/ADR-002-canonical-staging-schema-and-mcp.md",
     "docs/adr/ADR-003-human-in-the-loop-erp-writeback.md",
+    "docs/adr/ADR-004-plan-lifecycle-freeze-and-idempotent-publish.md",
     "evals/scheduling_scenarios.json",
 ]
 

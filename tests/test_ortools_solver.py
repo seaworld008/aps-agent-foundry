@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from aps_agent_foundry.connectors.sample_factory import SampleFactoryConnector
-from aps_agent_foundry.schemas import SchedulingConstraints
+from aps_agent_foundry.schemas import FrozenTaskLock, SchedulingConstraints
 from aps_agent_foundry.services.data_health import run_data_health_check
 from aps_agent_foundry.services.kitting import run_kitting_analysis
 from aps_agent_foundry.solver.ortools_aps import solve_schedule
@@ -105,3 +105,75 @@ def test_validator_catches_injected_machine_overlap() -> None:
     )
     assert recheck.passed is False
     assert any("撞车冲突" in msg for msg in recheck.violations)
+
+
+def test_frozen_task_lock_and_validator_violation_detection() -> None:
+    snapshot = SampleFactoryConnector().load_snapshot()
+    health = run_data_health_check(snapshot)
+    kitting = run_kitting_analysis(snapshot, schedulable_order_ids=health.schedulable_order_ids)
+    lock = FrozenTaskLock(
+        order_id="MO20261204",
+        step_seq=1,
+        machine_id="M_CNC_1",
+        locked_start_hour=0,
+        locked_end_hour=2,
+    )
+    constraints = SchedulingConstraints(
+        urgent_order_ids=["MO20261202"],
+        frozen_tasks=[lock],
+        objective_profile_id="stability_first",
+    )
+
+    plan = solve_schedule(
+        snapshot,
+        kitting,
+        constraints=constraints,
+        schedulable_order_ids=health.schedulable_order_ids,
+    )
+    assert plan.solver_status == "OPTIMAL"
+    assert plan.validation.passed is True
+
+    frozen_task = next(
+        t for t in plan.gantt_tasks if t.order_id == "MO20261204" and t.step_seq == 1
+    )
+    assert (frozen_task.start_hour, frozen_task.end_hour) == (0, 2)
+
+    # Simulate tampering with the frozen task and ensure independent validator catches R-FREEZE-001
+    frozen_task.start_hour = 2
+    frozen_task.end_hour = 4
+    recheck = validate_schedule_plan(
+        snapshot,
+        kitting,
+        constraints,
+        plan,
+        schedulable_order_ids=health.schedulable_order_ids,
+    )
+    assert recheck.passed is False
+    assert any("R-FREEZE-001" in msg for msg in recheck.violations)
+
+
+def test_validator_distinguishes_unknown_and_model_invalid_statuses() -> None:
+    snapshot = SampleFactoryConnector().load_snapshot()
+    health = run_data_health_check(snapshot)
+    kitting = run_kitting_analysis(snapshot, schedulable_order_ids=health.schedulable_order_ids)
+    constraints = SchedulingConstraints()
+    plan = solve_schedule(
+        snapshot,
+        kitting,
+        constraints=constraints,
+        schedulable_order_ids=health.schedulable_order_ids,
+    )
+
+    unknown_plan = plan.model_copy(update={"solver_status": "UNKNOWN"})
+    unknown_check = validate_schedule_plan(
+        snapshot, kitting, constraints, unknown_plan, schedulable_order_ids=health.schedulable_order_ids
+    )
+    assert unknown_check.passed is False
+    assert any("UNKNOWN" in msg for msg in unknown_check.violations)
+
+    invalid_plan = plan.model_copy(update={"solver_status": "MODEL_INVALID"})
+    invalid_check = validate_schedule_plan(
+        snapshot, kitting, constraints, invalid_plan, schedulable_order_ids=health.schedulable_order_ids
+    )
+    assert invalid_check.passed is False
+    assert any("MODEL_INVALID" in msg for msg in invalid_check.violations)

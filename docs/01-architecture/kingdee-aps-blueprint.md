@@ -1,7 +1,8 @@
 # 金蝶 ERP + 制造系统“智能排产 Agent”总体规划与架构落地方案
 
 > **文档定位**：这是一份面向**企业业务方、项目发起人以及刚接触 AI 智能体（Agent）的开发者**编写的顶层设计与落地蓝图。全文拒绝晦涩难懂的学术黑话，用制造工厂最熟悉的语言，讲透如何利用 **OpenAI Agents SDK** 快速打造一个真正能在车间落地的“智能排产智能体”。  
-> **配套可运行代码**：本仓库 [`src/aps_agent_foundry/`](../../src/aps_agent_foundry/) 已实现本文规划的完整双引擎架构，你可以直接运行 [`examples/01_offline_solver_demo.py`](../../examples/01_offline_solver_demo.py) 离线体验！
+> **配套可运行代码**：本仓库 [`src/aps_agent_foundry/`](../../src/aps_agent_foundry/) 已实现本文规划的完整双引擎架构，你可以直接运行 [`examples/01_offline_solver_demo.py`](../../examples/01_offline_solver_demo.py) 离线体验！  
+> **实施前置访谈**：去工厂现场调研与评估路线（A/B/C/D 四路线决策）前，请先配合使用 [**Stage 0 企业需求访谈手册**](../00-discovery/enterprise-interview-and-scoping-handbook.md)。
 
 ---
 
@@ -215,8 +216,10 @@ sequenceDiagram
    * 求解器计算完成后，[`solver/validator.py`](../../src/aps_agent_foundry/solver/validator.py) 会独立验算机台零重叠、检修零侵占、工序顺序、物料齐套开工与不漏单 5 项硬指标；同时挂接 `@output_guardrail` 对最终回答做安全审查。
 3. **第三道防线：回写操作强制开启 `needs_approval=True`（Human-in-the-Loop）**
    * 任何涉及修改金蝶计划日期的工具一律标记 `needs_approval=True`。运行至该步自动挂起并返回 `interruptions`，只有人类计划员批准后才通过 `RunState` 恢复执行（可运行 [`examples/03_hitl_approval_flow.py`](../../examples/03_hitl_approval_flow.py) 实测）。
-4. **第四道防线：版本快照与一键回滚**
-   * 每次回写金蝶前，自动备份修改前的原计划日期，支持 1 秒恢复上一版排程。
+4. **第四道防线：方案 9 态生命周期、幂等发布与数据出境边界（见 [ADR-004](../adr/ADR-004-plan-lifecycle-freeze-and-idempotent-publish.md)）**
+   * **方案生命周期流转**：`输入待补齐` ➔ `计算中` ➔ `计算结果待校验` ➔ `草案 (DRAFT)` ➔ `已批准 (APPROVED)` ➔ `发布中` ➔ `已发布 (PUBLISHED)`（异常流转：`已过期 STALE` / `部分失败 PARTIAL_FAILURE` / `已替代`）。接口返回 HTTP 200 或异步入队成功，**不代表业务发布完成**，必须以逐项业务回执为准。
+   * **生产发布六项铁律**：① 批准必须绑定具体 `plan_version` + `snapshot_id` + 规则版本；② 发布前复核在制/冻结任务与库存是否变动；③ 多计划员并发操作启用版本乐观锁；④ 强制使用业务 `idempotency_key` 防止网络重试重复建单；⑤ 跨 ERP/MES 部分成功时保存分项回执并按预定义补偿对账；⑥ **已开工的物理生产动作不可靠数据库回滚撤销**，仅支持停止后续下发或生成新版重排计划。
+   * **模型调用隐私边界提醒**：即使后端和 SDK 部署在工厂内网，只要向外部云端 LLM API 发请求或开启默认远程追踪（Tracing），请求载荷依然会离开内网！必须在上线前确认允许外发字段白名单、采用稳定匿名编号脱敏，并按需关闭或脱敏 Tracing 敏感数据捕获。
 
 ---
 

@@ -26,6 +26,9 @@
 | **金蝶云·星辰** | 小微加工厂、工贸一体企业 | **金蝶星辰开放平台 API**（`open.jdy.com`） | ⭐⭐（星辰版侧重进销存与简单组装，往往缺少详细工序路线，需配合车间 Excel 补齐工艺工时） |
 | **老版 K/3 WISE 或<br/>金蝶 KIS 旗舰版/专业版** | 信息化上线较早的传统工厂（本地机房 SQL Server 部署） | 优先查是否有 WebAPI 插件；若无 API，采用 **SQL Server 只读数据库视图（Read-Only View）** 采集 | ⭐⭐⭐ **铁律警告**：绝不允许用 SQL 直接往金蝶表里写数据！无写入 API 时排完产导出标准导入模板供计划员导入。 |
 
+> 💡 **金蝶已有 APS 能力核查提醒（关键防误判！）**：  
+> 金蝶官方产品手册记录了按组织和车间对接第三方 APS 的[《启动 APS 排程》](https://help.open.kingdee.com/dokuwiki/doku.php?id=%E5%90%AF%E5%8A%A8aps%E6%8E%92%E7%A8%8B)能力，苍穹开发者门户（https://dev.kingdee.com/sub/index/open/api/home ）也提供标准 RESTful OpenAPI。但企业菜单里有“APS 集成”按钮，**绝不等于企业已购买模块授权且部署了可调度的引擎**——首访时务必让实施方现场演示“传参试算 ➔ 取回结果”，具体核查清单见 [Stage 0 IT 核实 16 项](../00-discovery/enterprise-interview-and-scoping-handbook.md#8-it-与系统接入核实16-项it-01--it-16)。
+
 ---
 
 ## 第2章：金蝶云·星空（K/3 Cloud）排产核心表单字典与 Python 采集代码
@@ -104,14 +107,20 @@ uv run python -m aps_agent_foundry.mcp_server.erp_mes_mcp --transport streamable
 4. **设备零重叠硬约束**：对每台设备调用 `model.add_no_overlap(intervals)`，100% 杜绝同机撞车。
 5. **加权交期最小化目标**：急单延误惩罚权重 `100` vs 普通单 `10`，再辅以全局完工时间（Makespan）最小化。
 
-### 4.2 绝不能省的最后一道锁：独立数学验证器（[`solver/validator.py`](../../src/aps_agent_foundry/solver/validator.py)）
+### 4.2 诚实保留 5 态 CP-SAT 求解语义与真实工厂扩展约束
 
-好的工程实践永远不盲信“我写的求解器肯定没错”。我们在求解器之外单独写了一个纯确定性验证函数 `validate_schedule_plan(...)`，在每次求解完成后、以及每次测试运行中独立验算 5 件事：
-* 同机台任意两道工序是否时间区间重叠？
-* 是否有任务侵占了检修停机时间窗？
-* 是否有后道工序抢在前道工序结束前开工？
-* 是否有订单早于物料齐套时间开工？
-* 是否有应排订单在结果中“神秘失踪”？
+1. **绝不混淆 CP-SAT 五种求解状态**（详见 [Google OR-Tools CP-SAT 官方文档](https://developers.google.com/optimization/cp/cp_solver)）：
+   * `OPTIMAL`：在当前数学模型与目标权重下已证明全局最优（**不代表超出已建模范围也最优**）。
+   * `FEASIBLE`：限时内已找到满足全部硬约束的可行解，但尚未证明最优（**严禁宣传成“全局最优”**）。
+   * `INFEASIBLE`：数学上严格证明当前硬约束相互冲突无解（必须提示人类决策是否加班或改交期，**绝不静默放宽硬规则**）。
+   * `UNKNOWN`：求解超时或资源受限尚未得出结论（**绝不能谎报为“工厂无解”**）。
+   * `MODEL_INVALID`：模型构建参数存在非法边界。
+2. **重排冻结约束（`R-FREEZE-001`）**：已开工或未来冻结窗口内即将上机的工序通过 `FrozenTaskLock` 强制锁死机台与起止时间，即来急单也不得擅自扰动现场。
+3. **成批/多槽位约束扩展（`R-BATCH-001`）**：若工厂存在烘箱、热处理炉等合炉拼批设备，需在求解器中按配方兼容与槽位容量建模共享时间区间（参见 [访谈手册第 7 章](../00-discovery/enterprise-interview-and-scoping-handbook.md#7-业务规则登记模板与假设示例含同批容量与重排冻结)）。
+
+### 4.3 绝不能省的最后一道锁：独立数学验证器（[`solver/validator.py`](../../src/aps_agent_foundry/solver/validator.py)）
+
+我们在求解器之外单独写了一个纯确定性验证函数 `validate_schedule_plan(...)`，独立验算 6 项指标：**同机台零重叠、检修零侵占、工序顺序、物料齐套开工、不漏单，以及冻结任务 `R-FREEZE-001` 零移动**。
 
 你可以直接运行单元测试亲眼验证这套双保险机制 👉 `uv run pytest tests/test_ortools_solver.py -v`！
 

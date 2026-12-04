@@ -22,19 +22,30 @@ def validate_schedule_plan(
     Independently verify that a SchedulePlan obeys all industrial hard constraints.
 
     Checks:
-    1. Solver status is OPTIMAL or FEASIBLE
+    1. Solver status is OPTIMAL or FEASIBLE (preserves INFEASIBLE / UNKNOWN / MODEL_INVALID honestly)
     2. All schedulable orders are present with complete routing steps
     3. Material readiness (first step starts >= earliest_start_hour)
     4. Routing step precedence (step[i].start >= step[i-1].end)
-    5. Zero machine overlap
-    6. Zero maintenance downtime encroachment
+    5. Frozen task immutability (`R-FREEZE-001`)
+    6. Zero machine overlap
+    7. Zero maintenance downtime encroachment
     """
     violations: list[str] = []
 
     if plan.solver_status == "INFEASIBLE":
         return ScheduleValidationResult(
             passed=False,
-            violations=["求解状态为 INFEASIBLE：当前约束下不存在可行排产方案。"],
+            violations=["求解状态为 INFEASIBLE：当前硬约束下不存在可行排产方案。"],
+        )
+    if plan.solver_status == "UNKNOWN":
+        return ScheduleValidationResult(
+            passed=False,
+            violations=["求解状态为 UNKNOWN：限时内尚未确定解，不能视为已证明无解或可执行方案。"],
+        )
+    if plan.solver_status == "MODEL_INVALID":
+        return ScheduleValidationResult(
+            passed=False,
+            violations=["求解状态为 MODEL_INVALID：求解模型参数非法或约束冲突。"],
         )
 
     expected_orders = (
@@ -49,6 +60,7 @@ def validate_schedule_plan(
 
     tasks_by_order: dict[str, list] = {}
     tasks_by_machine: dict[str, list] = {}
+    task_lookup: dict[tuple[str, int], object] = {}
     for task in plan.gantt_tasks:
         if task.duration_hours <= 0 or task.end_hour != task.start_hour + task.duration_hours:
             violations.append(
@@ -57,6 +69,7 @@ def validate_schedule_plan(
             )
         tasks_by_order.setdefault(task.order_id, []).append(task)
         tasks_by_machine.setdefault(task.machine_id, []).append(task)
+        task_lookup[(task.order_id, task.step_seq)] = task
 
     routing_counts: dict[str, int] = {}
     for step in snapshot.routings:
@@ -86,6 +99,25 @@ def validate_schedule_plan(
                         f"订单 {oid} 工序倒挂: 工序 {curr_t.step_seq} 开始 {curr_t.start_hour}h "
                         f"< 前序 {prev_t.step_seq} 结束 {prev_t.end_hour}h"
                     )
+
+    # Check R-FREEZE-001 frozen task immutability
+    for lock in constraints.frozen_tasks:
+        matched = task_lookup.get((lock.order_id, lock.step_seq))
+        if matched is None:
+            violations.append(
+                f"违反重排冻结规则 R-FREEZE-001: 冻结任务 {lock.order_id} 工序 {lock.step_seq} 丢失"
+            )
+            continue
+        if (
+            matched.machine_id != lock.machine_id
+            or matched.start_hour != lock.locked_start_hour
+            or matched.end_hour != lock.locked_end_hour
+        ):
+            violations.append(
+                f"违反重排冻结规则 R-FREEZE-001: {lock.order_id} 工序 {lock.step_seq} "
+                f"应锁定于 {lock.machine_id}[{lock.locked_start_hour}-{lock.locked_end_hour}), "
+                f"实际被移动为 {matched.machine_id}[{matched.start_hour}-{matched.end_hour})"
+            )
 
     # Check zero machine overlap
     for machine_id, tasks in tasks_by_machine.items():

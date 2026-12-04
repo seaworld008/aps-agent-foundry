@@ -2,7 +2,8 @@
 Standard MCP Server (`mcp.server.mcpserver.MCPServer`, v2 successor to FastMCP).
 
 Exposes 4 read-only, idempotent tools for ERP/MES data auditing, material kitting,
-OR-Tools scheduling, and multi-scenario comparison over `stdio` or `streamable-http`.
+OR-Tools scheduling, and multi-scenario comparison (with stability metrics) over
+`stdio` or `streamable-http`.
 """
 
 from __future__ import annotations
@@ -77,6 +78,9 @@ def aps_solve_production_schedule(
     maint_start_hour: int = 0,
     maint_end_hour: int = 0,
     allow_overtime: bool = False,
+    objective_profile_id: Literal["due_date_first", "makespan_first", "stability_first"] = (
+        "due_date_first"
+    ),
 ) -> str:
     """Run deterministic OR-Tools scheduling and verify the resulting schedule."""
     snapshot = SampleFactoryConnector().load_snapshot()
@@ -92,6 +96,7 @@ def aps_solve_production_schedule(
         maint_start_hour=maint_start_hour,
         maint_end_hour=maint_end_hour,
         allow_overtime=allow_overtime,
+        objective_profile_id=objective_profile_id,
     )
     plan = solve_schedule(
         snapshot,
@@ -104,7 +109,7 @@ def aps_solve_production_schedule(
 
 @mcp_server.tool(
     name="aps_compare_two_scenarios",
-    description="对比基线排产方案与（急单提权+设备停机+加班）新方案的交期延误与完工跨度指标。",
+    description="对比基线排产方案与（急单提权+设备停机+加班）新方案的交期延误、完工跨度及计划扰动订单指标。",
     annotations=_READ_ONLY_ANNOTATIONS,
 )
 def aps_compare_two_scenarios(
@@ -113,8 +118,11 @@ def aps_compare_two_scenarios(
     maint_start_hour: int = 0,
     maint_end_hour: int = 0,
     allow_overtime_in_alt: bool = True,
+    objective_profile_id_alt: Literal["due_date_first", "makespan_first", "stability_first"] = (
+        "due_date_first"
+    ),
 ) -> str:
-    """Compare baseline schedule vs rush/maintenance/overtime alternative."""
+    """Compare baseline schedule vs rush/maintenance/overtime alternative with stability delta."""
     snapshot = SampleFactoryConnector().load_snapshot()
     health = run_data_health_check(snapshot)
 
@@ -124,6 +132,7 @@ def aps_compare_two_scenarios(
         base_kitting,
         constraints=SchedulingConstraints(),
         schedulable_order_ids=health.schedulable_order_ids,
+        plan_version="v1_baseline",
     )
 
     alt_kitting = run_kitting_analysis(
@@ -137,16 +146,29 @@ def aps_compare_two_scenarios(
         maint_start_hour=maint_start_hour,
         maint_end_hour=maint_end_hour,
         allow_overtime=allow_overtime_in_alt,
+        objective_profile_id=objective_profile_id_alt,
     )
     alternative = solve_schedule(
         snapshot,
         alt_kitting,
         constraints=alt_constraints,
         schedulable_order_ids=health.schedulable_order_ids,
+        plan_version="v2_alternative",
     )
+
+    base_map = {
+        s.order_id: (s.scheduled_start_hour, s.scheduled_finish_hour)
+        for s in baseline.order_summaries
+    }
+    moved_orders = [
+        s.order_id
+        for s in alternative.order_summaries
+        if base_map.get(s.order_id) != (s.scheduled_start_hour, s.scheduled_finish_hour)
+    ]
 
     comparison = {
         "baseline": {
+            "plan_version": baseline.plan_version,
             "solver_status": baseline.solver_status,
             "makespan_hours": baseline.makespan_hours,
             "total_delayed_orders": baseline.total_delayed_orders,
@@ -154,11 +176,15 @@ def aps_compare_two_scenarios(
             "validation_passed": baseline.validation.passed,
         },
         "alternative": {
+            "plan_version": alternative.plan_version,
+            "objective_profile_id": alternative.objective_profile_id,
             "solver_status": alternative.solver_status,
             "makespan_hours": alternative.makespan_hours,
             "total_delayed_orders": alternative.total_delayed_orders,
             "total_delay_hours": alternative.total_delay_hours,
             "validation_passed": alternative.validation.passed,
+            "moved_order_count": len(moved_orders),
+            "moved_orders": moved_orders,
             "order_summaries": [s.model_dump() for s in alternative.order_summaries],
         },
     }

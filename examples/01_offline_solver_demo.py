@@ -10,7 +10,7 @@ from __future__ import annotations
 import sys
 
 from aps_agent_foundry.connectors.sample_factory import SampleFactoryConnector
-from aps_agent_foundry.schemas import SchedulingConstraints
+from aps_agent_foundry.schemas import FrozenTaskLock, SchedulingConstraints
 from aps_agent_foundry.services.data_health import run_data_health_check
 from aps_agent_foundry.services.kitting import run_kitting_analysis
 from aps_agent_foundry.solver.ortools_aps import solve_schedule
@@ -24,9 +24,12 @@ def _configure_utf8_stdout() -> None:
 def _print_plan(title: str, plan) -> None:
     print(f"\n{'=' * 72}")
     print(f"📊 {title}")
-    print(f"状态: {plan.solver_status} | 总完工跨度: {plan.makespan_hours}h | "
-          f"延期订单数: {plan.total_delayed_orders} | 数学独立复核: "
-          f"{'PASSED ✅' if plan.validation.passed else 'FAILED ❌'}")
+    print(
+        f"版本: {plan.plan_version} ({plan.lifecycle_state}) | 目标: {plan.objective_profile_id} | "
+        f"状态: {plan.solver_status} | 总完工跨度: {plan.makespan_hours}h | "
+        f"延期订单数: {plan.total_delayed_orders} | 数学独立复核: "
+        f"{'PASSED ✅' if plan.validation.passed else 'FAILED ❌'}"
+    )
     if not plan.validation.passed:
         for err in plan.validation.violations:
             print(f"  ⚠️ 校验告警: {err}")
@@ -81,7 +84,7 @@ def main() -> None:
     )
     _print_plan("方案 A：常规基线排产（Google OR-Tools CP-SAT）", baseline_plan)
 
-    # 5. 模拟突发场景：王总急单 MO20261202 提权 + M_CNC_1 第 4~8 小时停机检修
+    # 5. 模拟突发场景：急单 MO20261202 提权 + M_CNC_1 第 4~8 小时检修 + 冻结已开工任务 R-FREEZE-001
     rush_kitting = run_kitting_analysis(
         snapshot,
         schedulable_order_ids=health.schedulable_order_ids,
@@ -93,15 +96,37 @@ def main() -> None:
         maint_start_hour=4,
         maint_end_hour=8,
         allow_overtime=True,
-        planner_note="MO20261202 急单保交期，M_CNC_1 第4~8小时检修停机",
+        objective_profile_id="due_date_first",
+        frozen_tasks=[
+            FrozenTaskLock(
+                order_id="MO20261204",
+                step_seq=1,
+                machine_id="M_CNC_1",
+                locked_start_hour=0,
+                locked_end_hour=2,
+            )
+        ],
+        planner_note="MO20261202 急单保交期，M_CNC_1 第4~8小时检修，同时冻结已开工 MO20261204 工序1",
     )
     rush_plan = solve_schedule(
         snapshot,
         rush_kitting,
         constraints=rush_constraints,
         schedulable_order_ids=health.schedulable_order_ids,
+        plan_version="v2_rush_frozen",
     )
-    _print_plan("方案 B：急单 MO20261202 提权 + M_CNC_1 [4h, 8h) 停机检修重排", rush_plan)
+    _print_plan("方案 B：急单提权 + M_CNC_1 [4h, 8h) 检修 + R-FREEZE-001 冻结锁重排", rush_plan)
+
+    base_map = {
+        s.order_id: (s.scheduled_start_hour, s.scheduled_finish_hour)
+        for s in baseline_plan.order_summaries
+    }
+    moved = [
+        s.order_id
+        for s in rush_plan.order_summaries
+        if base_map.get(s.order_id) != (s.scheduled_start_hour, s.scheduled_finish_hour)
+    ]
+    print(f"\n📌 计划扰动统计：相对方案 A，发生时间变动的订单数 = {len(moved)} {moved}")
 
     if not (baseline_plan.validation.passed and rush_plan.validation.passed):
         sys.exit(1)

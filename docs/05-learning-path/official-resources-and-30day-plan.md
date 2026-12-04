@@ -55,10 +55,12 @@
 * **难度**：⭐（34 页官方精华 PDF） | **建议耗时**：40 分钟
 * **重点看什么**：何时该用 Agent vs 普通程序、单智能体演进到多智能体（Manager vs Decentralized）时机、以及多层防御护栏（Layered Guardrails）。
 
-### 2. OpenAI Platform 官方开发者总览：Building Agents
-* **官方直达链接**：https://platform.openai.com/docs/guides/agents
-* **辅助平台文档总站**：https://developers.openai.com/
-* **重点看什么**：搞清楚底层 `Responses API` 与上层 `OpenAI Agents SDK` 之间的上下游关系。
+### 2. OpenAI Platform 官方开发者总览与最新模型指南
+* **Agents 总览**：https://platform.openai.com/docs/guides/agents
+* **最新模型接入指导（`latest-model` & `GPT-6.2 Sol`）**：
+  * https://developers.openai.com/api/docs/guides/latest-model
+  * https://developers.openai.com/api/docs/models/gpt-6.2-sol
+* **重点看什么**：搞清楚底层 `Responses API`（GPT-6.2 系列工具调用须通过 Responses API，Agents SDK 默认即基于此）与上层多智能体、护栏、追踪之间的上下游关系。
 
 ---
 
@@ -90,9 +92,12 @@
 
 1. **Google OR-Tools 官方车间排产教程**：
    * Job Shop 排产模型：https://developers.google.com/optimization/scheduling/job_shop
+   * CP-SAT 求解器与 5 态语义定义：https://developers.google.com/optimization/cp/cp_solver
    * Employee Scheduling 班次排班：https://developers.google.com/optimization/scheduling/employee_scheduling
-2. **金蝶开放平台**：
-   * 金蝶云开放平台（星空 / 苍穹）：https://open.kingdee.com/
+2. **金蝶开放平台与产品文档**：
+   * 金蝶云·星空 OpenAPI 官方入口：https://openapi.open.kingdee.com/
+   * 金蝶云·星空“启动 APS 排程”官方手册：https://help.open.kingdee.com/dokuwiki/doku.php?id=%E5%90%AF%E5%8A%A8aps%E6%8E%92%E7%A8%8B
+   * 金蝶云·苍穹 / 星瀚开发者门户：https://dev.kingdee.com/sub/index/open/api/home
    * 金蝶云·星辰开放平台：https://open.jdy.com/
 3. **MCP（Model Context Protocol）官方规范与 Python SDK**：
    * 协议架构文档：https://modelcontextprotocol.io/introduction
@@ -103,8 +108,8 @@
 
 ## 第5章：零基础 30 天（4 周）循序渐进学习与仓库实战打卡表
 
-### 🗓️ 第 1 周：建立正确认知 + 跑通离线引擎与迷你 Agent
-* **阅读**：本仓库 `01` 号蓝图 + `02` 号实战教程 + OpenAI 白皮书《A Practical Guide to Building Agents》。
+### 🗓️ 第 1 周：完成首访定界 + 建立正确认知 + 跑通离线引擎与迷你 Agent
+* **阅读**：本仓库 [Stage 0 企业需求访谈手册](../00-discovery/enterprise-interview-and-scoping-handbook.md)（重点做完 12 个 P0 首访问题与 A/B/C/D 路线评估）+ `01` 号蓝图 + `02` 号实战教程 + OpenAI 白皮书《A Practical Guide to Building Agents》。
 * **动手打卡**：
   * 执行 `uv sync --dev`
   * 跑通 `uv run python examples/01_offline_solver_demo.py`（零 API Key）

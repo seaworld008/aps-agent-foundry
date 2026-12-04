@@ -22,7 +22,8 @@
 | :--- | :--- | :--- |
 | `docs/REPO_MAP.md` | Humans & Agents | This living map of all files and module boundaries |
 | `docs/EVOLUTION.md` | Agents & Maintainers | Playbook for evolving connectors, solver constraints, MCP tools, and docs safely |
-| `docs/01-architecture/kingdee-aps-blueprint.md` | Business & Architects | End-to-end blueprint, Dual-Engine law, 5-element ERP data map, 12-week rollout |
+| `docs/00-discovery/enterprise-interview-and-scoping-handbook.md` | Sales, PMC, IT & Devs | Stage 0 field discovery: 12 P0 + 30 BIZ + 16 IT checks, Route A/B/C/D, rule cards, templates |
+| `docs/01-architecture/kingdee-aps-blueprint.md` | Business & Architects | End-to-end blueprint, Dual-Engine law, 9-state plan lifecycle, publish safeguards |
 | `docs/02-tutorials/openai-agents-sdk-zero-to-one.md` | Beginners & Devs | Zero-to-one OpenAI Agents SDK 6-building-block tutorial + domestic LLM setup |
 | `docs/03-integrations/kingdee-erp-mes-and-ortools.md` | ERP/MES & Backend Devs | Kingdee version matrix, K/3 Cloud field dictionary, paginated client, MCP, OR-Tools |
 | `docs/04-ecosystem/mcp-tools-skills-decision-guide.md` | Architects & Learners | When to choose `@function_tool` vs MCP vs Agent Skills vs Code Sandbox vs RAG vs Multi-Agent/A2A |
@@ -31,6 +32,7 @@
 | `docs/adr/ADR-001-dual-engine-llm-plus-ortools.md` | Architects & Agents | Why LLM never hand-calculates schedules and delegates to OR-Tools CP-SAT |
 | `docs/adr/ADR-002-canonical-staging-schema-and-mcp.md` | Architects & Agents | Why local `FactorySnapshot` staging + MCP decouples ERP vendors and protects ERP DBs |
 | `docs/adr/ADR-003-human-in-the-loop-erp-writeback.md` | Security & Agents | Why ERP accounts are read-only by default and write-backs require `needs_approval=True` |
+| `docs/adr/ADR-004-plan-lifecycle-freeze-and-idempotent-publish.md` | Architects & Agents | Approved objective profiles, `R-FREEZE-001` freeze locks, 5-state CP-SAT honesty & idempotent publish |
 
 ## 3. Core Python Package (`src/aps_agent_foundry/`)
 
@@ -63,7 +65,7 @@
 | `examples/03_hitl_approval_flow.py` | Interactive `needs_approval=True` interruption & `RunState` resume demo |
 | `examples/04_mcp_client_demo.py` | `MCPServerStdio` connecting OpenAI Agents SDK to `erp_mes_mcp.py` |
 | `evals/README.md` | Evaluation methodology & scenario schema guide |
-| `evals/scheduling_scenarios.json` | 8 regression scenarios (solver feasibility, rush priority, downtime, guardrails) |
+| `evals/scheduling_scenarios.json` | 10 regression scenarios (solver feasibility, freeze locks, profiles, rush priority, downtime, guardrails) |
 | `tests/test_data_health_and_kitting.py` | Unit tests for dirty-data isolation & kitting allocation |
 | `tests/test_ortools_solver.py` | Unit tests for OR-Tools constraints, infeasibility & validator bug detection |
 | `tests/test_kingdee_connector.py` | Unit tests for Kingdee auth, pagination & error handling (mocked HTTP) |

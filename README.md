@@ -75,7 +75,8 @@ cp .env.example .env   # Windows PowerShell 用: copy .env.example .env
 
 | 阶段 | 文档 / 模块入口 | 面向读者 | 核心解决什么问题 |
 | :--- | :--- | :--- | :--- |
-| **第 1 站：全局蓝图** | [01-金蝶ERP智能排产Agent总体规划与架构方案](docs/01-architecture/kingdee-aps-blueprint.md) | 创始人、PMC 主管、架构师 | 大白话讲透 Agent、双引擎架构、排产五要素、4 道安全防线、12 周实施路线图 |
+| **第 0 站：现场访谈与定界** | [00-企业需求访谈与实施路线决策手册](docs/00-discovery/enterprise-interview-and-scoping-handbook.md) | **首访必带！** 业务、PMC、IT、实施顾问 | **12 个 P0 首访问题 + 30 个生产细则 + 16 项 IT 核查 + A/B/C/D 四路线决策 + 规则卡模板** |
+| **第 1 站：全局蓝图** | [01-金蝶ERP智能排产Agent总体规划与架构方案](docs/01-architecture/kingdee-aps-blueprint.md) | 创始人、PMC 主管、架构师 | 大白话讲透 Agent、双引擎架构、排产五要素、9 态方案生命周期与安全防线 |
 | **第 2 站：SDK 入门** | [02-小白零基础入门 OpenAI Agents SDK 实战教程](docs/02-tutorials/openai-agents-sdk-zero-to-one.md) | 零基础 / 转型开发者 | 6 块乐高积木拆解（`Agent`、`@function_tool`、`output_type`、`as_tool`、`needs_approval`、`SQLiteSession`）+ 国产模型配法 |
 | **第 3 站：系统对接** | [03-金蝶 ERP、MES 采集与 OR-Tools 求解指南](docs/03-integrations/kingdee-erp-mes-and-ortools.md) | 后端、ERP/MES 实施工程师 | 金蝶全产品线对比、K/3 Cloud 5 张核心表单字段字典、分页采集器、MCP 封装、OR-Tools 多工序建模 |
 | **第 4 站：技术选型** | [04-Agent 生态全景：MCP / Tools / Skills / RAG 适用边界](docs/04-ecosystem/mcp-tools-skills-decision-guide.md) | 技术负责人、架构师 | 彻底分清何时用 `@function_tool`、何时建 `MCP`、何时写 `Skill`、何时用 `RAG`（为什么不能把实时库存塞进向量库！） |
@@ -95,8 +96,8 @@ aps-agent-foundry/
 ├── docs/
 │   ├── REPO_MAP.md                  # 🗺️ 全仓活地图（模块索引与边界定义）
 │   ├── EVOLUTION.md                 # ♻️ Agent 持续维护与演进作业手册
-│   ├── adr/                         # 📐 架构决策记录（ADR-001 ~ ADR-003）
-│   └── 01-architecture/ .. 05-learning-path/
+│   ├── adr/                         # 📐 架构决策记录（ADR-001 ~ ADR-004）
+│   └── 00-discovery/ .. 05-learning-path/
 ├── src/aps_agent_foundry/
 │   ├── schemas.py                   # Pydantic v2 统一工业排产语义模型（Canonical Schema）
 │   ├── config.py                    # OpenAI 官方 & 国产兼容模型（DeepSeek/Qwen）统一配置工厂

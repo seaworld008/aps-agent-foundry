@@ -19,7 +19,7 @@
 本仓库在 [`evals/`](../../evals/) 目录下示范了**工业排产两层评测体系**：
 
 ### 层级 1：确定性业务与安全场景回归（100% 离线毫秒级，已接入 CI！）
-在 [`evals/scheduling_scenarios.json`](../../evals/scheduling_scenarios.json) 中沉淀了 **8 类核心工厂场景**：
+在 [`evals/scheduling_scenarios.json`](../../evals/scheduling_scenarios.json) 中沉淀了 **10 类核心工厂场景**：
 1. 常规排产零冲突验证
 2. 急单高权重插队优先交付验证
 3. 设备故障/检修停机窗口避让验证
@@ -28,8 +28,17 @@
 6. 过长停机导致无可行解（`INFEASIBLE`）的优雅报错
 7. 恶意 SQL 注入请求被输入护栏拦截验证
 8. 多情景对比方案指标验证
+9. 已开工/冻结窗口任务不可变性验证（`R-FREEZE-001`）
+10. 固定目标配置切换验证（`objective_profile_id = "makespan_first"`）
 
-每次修改求解器、齐套算法或护栏代码后，运行 `uv run pytest tests/test_eval_scenarios.py -v`，1 秒内自动重跑全套 8 个场景，绝不允许任何回归退化！
+每次修改求解器、齐套算法或护栏代码后，运行 `uv run pytest tests/test_eval_scenarios.py -v`，1 秒内自动重跑全套 10 个场景，绝不允许任何回归退化！
+
+### 工业级五层验收体系与公平历史回放原则（关键避坑！）
+
+参考 [Stage 0 企业访谈手册第 12 章](../00-discovery/enterprise-interview-and-scoping-handbook.md#1-核心结论与使用方法)，真实工厂上线验收必须分五层推进，禁止拿单次离线跑分充当全部收益：
+1. **五层递进验收**：① 数据与接入（关联率/延迟/取消同步） ➔ ② 计划可执行性（硬约束违例为 0、冻结变更数为 0） ➔ ③ 离线方案质量（加权延期、总跨度、**计划扰动量 `moved_orders`**） ➔ ④ 人机协同效果（计划员审核时长、人工修改率） ➔ ⑤ 运行与发布可靠性（幂等防重单、部分失败对账、单任务 Token 成本）。
+2. **时点 `T` 历史公平回放铁律**：回放历史某天排产效果时，**只允许输入时刻 `T` 当时已知的订单、库存和故障信息**；严禁把 `T` 之后才发生的到货延期或临时维修“穿越”塞入输入！若企业缺历史快照，应诚实改用**前向影子运行（Shadow Mode）**对比。
+3. **离线指标 ≠ 实绩收益**：离线算出的“预计延期减少”是模型内对比；真实交付提升必须以现场实绩观察周期统计为准。
 
 ### 层级 2：大模型意图提取与端到端工具轨迹评测（在线/发版前运行）
 当你迭代修改 `constraint_translator_agent` 的提示词或更换国产大模型（如 DeepSeek ⇄ Qwen）时，建议构建 20~50 条带人工标注标准答案的语音/文本指令集，重点统计 3 个指标：
@@ -62,8 +71,8 @@ flowchart LR
 
 ## 第3章：第三支柱：可观测性（Tracing）、上下文预算与 Token 成本控制
 
-### 3.1 Trace 全链路监控（不再盲人摸象）
-* **使用 OpenAI 官方 API**：SDK 自动生成完整 Trace，在 [https://platform.openai.com/traces](https://platform.openai.com/traces) 可逐毫秒查看每次子智能体调用与 Tool 入参。
+### 3.1 Trace 全链路监控与隐私合规（不再盲人摸象）
+* **使用 OpenAI 官方 API**：SDK 自动生成完整 Trace，在 [https://platform.openai.com/traces](https://platform.openai.com/traces) 可逐毫秒查看每次子智能体调用与 Tool 入参。**注意**：默认 Tracing 会捕获输入输出载荷，涉及敏感厂内数据时须按企业要求配置 `trace_include_sensitive_data=False` 或先做匿名化脱敏。
 * **使用国产或内网私有模型**：建议开启 `config.py` 中的本地关闭 OpenAI 上传开关（`set_tracing_disabled(True)`），同时结合 SDK 的 `RunHooks` / `TracingProcessor` 或 OpenTelemetry 把关键轨迹（`trace_id`, `tool_name`, `duration_ms`, `tokens`）写入本地结构化 JSON 日志，方便复盘成本与耗时瓶颈。
 
 ### 3.2 工业场景上下文窗口预算（Context Budgeting）三大黄金技巧
