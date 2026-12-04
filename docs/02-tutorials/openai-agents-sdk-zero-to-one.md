@@ -91,6 +91,24 @@ print(request.model_dump(exclude_defaults=True))
 uv run python examples/03_hitl_approval_flow.py
 ```
 
+```mermaid
+sequenceDiagram
+    participant P as 计划员
+    participant A as Agent 与 SDK
+    participant T as 模拟写回工具
+    P->>A: 请求更新订单
+    A-->>P: 暂停，展示工具与参数
+    alt 批准本次调用
+        P->>A: approve 后恢复
+        A->>T: 提交订单、版本和幂等键
+        T-->>A: 首次成功或重复键回执
+        A-->>P: 汇报模拟结果
+    else 拒绝本次调用
+        P->>A: reject 后恢复
+        A-->>P: 告知本次请求被拒绝
+    end
+```
+
 写回工具设置了 `needs_approval=True`。模型请求调用它时，脚本显示工具名和参数。输入 `y` 批准，其他输入拒绝。`result.to_state()` 保留中断状态，程序调用 `state.approve` 或 `state.reject` 后恢复运行。如果模型本轮没有请求写回，脚本会直接打印回复。
 
 批准路径调用的是模拟写回函数。观察 `snapshot_id`、`plan_version` 和 `idempotency_key` 如何出现在回执中。进程重启后回执缓存会清空。[示例 03](../../examples/03_hitl_approval_flow.py) · [回执实现](../../src/aps_agent_foundry/agents/tools.py)

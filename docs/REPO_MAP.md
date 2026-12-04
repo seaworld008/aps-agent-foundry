@@ -26,6 +26,14 @@
 
 ## 文档目录
 
+首页的三张流程图来自相应专题的 Mermaid 源图。更新业务流程时同步核对图和正文。
+
+| 首页插图 | 源图与详细说明 |
+| --- | --- |
+| [系统架构](assets/scheduling-architecture.svg) | [系统蓝图](01-architecture/kingdee-aps-blueprint.md) |
+| [急单工序流程](assets/rush-order-flow.svg) | [单因素重排实验](02-tutorials/rescheduling-lab.md) |
+| [批准或拒绝写回](assets/approval-sequence.svg) | [Agents SDK 教程](02-tutorials/openai-agents-sdk-zero-to-one.md) |
+
 | 位置 | 内容 |
 | --- | --- |
 | [文档中心](README.md) | 阅读路径及一张订单的源码追踪 |

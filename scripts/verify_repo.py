@@ -38,6 +38,7 @@ REQUIRED_FILES = [
     "docs/00-discovery/field-checklists.md",
     "docs/01-architecture/kingdee-aps-blueprint.md",
     "docs/02-tutorials/openai-agents-sdk-zero-to-one.md",
+    "docs/02-tutorials/rescheduling-lab.md",
     "docs/03-integrations/kingdee-erp-mes-and-ortools.md",
     "docs/04-ecosystem/mcp-tools-skills-decision-guide.md",
     "docs/04-ecosystem/evals-guardrails-observability.md",
