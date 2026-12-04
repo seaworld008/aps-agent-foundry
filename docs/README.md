@@ -1,6 +1,18 @@
-# 文档中心 · 跟一盘线缆读源码
+# 制造业智能排产 Agent 文档中心
 
 [仓库首页](../README.md) / 文档中心
+
+## 从车间问题选择阅读入口
+
+首次接触智能排产，可以先弄清生产现场怎样定义任务、怎么判断计划可行，以及由谁确认交期取舍。开发者再对照代表案例，把这些问题追到数据模型和代码。
+
+| 想研究什么 | 建议从哪里读 |
+| --- | --- |
+| 一个车间适合从哪类排产问题开始 | [试点定界](00-discovery/enterprise-interview-and-scoping-handbook.md) · [业务与 IT 核查表](00-discovery/field-checklists.md) |
+| 怎样分配模型、求解器和计划员的职责 | [架构决策记录](adr/README.md) · [工具与协议选型](04-ecosystem/mcp-tools-skills-decision-guide.md) |
+| 怎么验证方案、适配新的生产规则 | [评测与影子运行](04-ecosystem/evals-guardrails-observability.md) · [工程扩展工作流](EVOLUTION.md) |
+
+## 代表案例 · 跟一盘机器人高柔电缆读源码
 
 `CBL-02` 是一盘 200 米的急单，承诺交期为上午 11:30。要解释它为什么迟交，先找数据，再找机台上的时间块。
 

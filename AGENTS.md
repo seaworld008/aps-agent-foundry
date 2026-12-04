@@ -3,7 +3,7 @@
 > Canonical repository instructions for AI coding agents (Codex, Claude Code, Antigravity, Copilot, Cursor). Keep this file under **200 lines**; place deep guides in `docs/` and load them on demand.
 
 ## 1. Repository Purpose
-`aps-agent-foundry` is an **Agent-First Industrial Scheduling (APS)** reference repository and zero-to-one learning foundry built on **OpenAI Agents SDK (`openai-agents`)**, **MCP (`FastMCP`)**, **Kingdee ERP (`K/3 Cloud`)**, and **Google OR-Tools (`CP-SAT`)**. It serves two audiences equally well:
+`aps-agent-foundry` is an **Agent-First Industrial Scheduling (APS)** reference repository and zero-to-one learning foundry built on **OpenAI Agents SDK (`openai-agents`)**, **MCP (`FastMCP`)**, **Kingdee ERP (`K/3 Cloud`)**, and **Google OR-Tools (`CP-SAT`)**. Its goal is reusable scheduling agents for manufacturing. The current representative case is high-flex cable for industrial robots. It serves two audiences equally well:
 1. Human beginners & industrial engineers learning and deploying scheduling agents.
 2. Autonomous coding agents evolving connectors, scheduling constraints, MCP tools, docs, and evals safely.
 
