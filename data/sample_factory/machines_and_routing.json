@@ -1,0 +1,66 @@
+{
+  "horizon_hours": 72,
+  "machines": [
+    "M_CNC_1",
+    "M_PAINT_1",
+    "M_ASSY_1"
+  ],
+  "routings": [
+    {
+      "product_code": "P-101",
+      "step_seq": 1,
+      "process_name": "CNC精加工",
+      "machine_id": "M_CNC_1",
+      "units_per_hour": 100.0
+    },
+    {
+      "product_code": "P-101",
+      "step_seq": 2,
+      "process_name": "表面喷涂",
+      "machine_id": "M_PAINT_1",
+      "units_per_hour": 200.0
+    },
+    {
+      "product_code": "P-101",
+      "step_seq": 3,
+      "process_name": "成品总装",
+      "machine_id": "M_ASSY_1",
+      "units_per_hour": 200.0
+    },
+    {
+      "product_code": "P-202",
+      "step_seq": 1,
+      "process_name": "CNC精加工",
+      "machine_id": "M_CNC_1",
+      "units_per_hour": 100.0
+    },
+    {
+      "product_code": "P-202",
+      "step_seq": 2,
+      "process_name": "模组装配测试",
+      "machine_id": "M_ASSY_1",
+      "units_per_hour": 100.0
+    },
+    {
+      "product_code": "P-303",
+      "step_seq": 1,
+      "process_name": "CNC壳体切削",
+      "machine_id": "M_CNC_1",
+      "units_per_hour": 100.0
+    },
+    {
+      "product_code": "P-303",
+      "step_seq": 2,
+      "process_name": "防锈喷涂",
+      "machine_id": "M_PAINT_1",
+      "units_per_hour": 100.0
+    },
+    {
+      "product_code": "P-303",
+      "step_seq": 3,
+      "process_name": "成品检验包装",
+      "machine_id": "M_ASSY_1",
+      "units_per_hour": 100.0
+    }
+  ]
+}
